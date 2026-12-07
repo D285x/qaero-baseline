@@ -1,0 +1,29 @@
+{
+  "system": "N2",
+  "basis": "cc-pvdz",
+  "CASSCF": {
+    "re": 1.116123300207511,
+    "we": 2350.889769824063,
+    "De": 8.88800854988225,
+    "D0": 8.742869204148931
+  },
+  "NEVPT2": {
+    "re": 1.1200253079744424,
+    "we": 2327.705169687555,
+    "De": 8.86382663889164,
+    "D0": 8.720113459752792
+  },
+  "experiment": {
+    "re": 1.09768,
+    "we": 2358.57,
+    "De": 9.905,
+    "D0": 9.759
+  },
+  "CCSD(T)": {
+    "re": 1.118364629871598,
+    "we": 2345.1784239678605,
+    "De": 8.715972358354678,
+    "D0": 8.571195826733971
+  },
+  "dissociation_endpoint": "E(4.00 A) for every method (CASSCF/NEVPT2 from a scan continued to 4.00 A; CCSD(T) as spin-broken UCCSD(T) at 4.00 A), same as SQD and DMRG"
+}

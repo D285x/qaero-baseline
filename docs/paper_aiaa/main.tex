@@ -1,0 +1,653 @@
+\documentclass[journal]{new-aiaa}
+%\documentclass[conf]{new-aiaa} for conference papers
+\usepackage[utf8]{inputenc}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[version=4]{mhchem}
+\usepackage{siunitx}
+\usepackage{longtable,tabularx}
+\setlength\LTleft{0pt}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[nameinlink]{cleveref}
+\hypersetup{hidelinks}
+\newcommand{\doi}[1]{\url{https://doi.org/#1}}
+
+\sisetup{detect-all,range-phrase={ to },range-units=single}
+\DeclareSIUnit\hartree{Ha}
+\DeclareSIUnit\mHa{mHa}
+\DeclareSIUnit\angstrom{\text{\AA}}
+
+% AIAA cross-reference style: Fig. 1, Table 1, Sec. II, Eq. (1)
+\crefname{figure}{Fig.}{Figs.}
+\Crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\Crefname{table}{Table}{Tables}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\crefname{subsection}{Sec.}{Secs.}
+\Crefname{subsection}{Section}{Sections}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Equation}{Equations}
+
+\raggedbottom
+\newcommand{\Dz}{D_0}
+\newcommand{\De}{D_e}
+\newcommand{\Tv}{T_v}
+\newcommand{\Nt}{\ce{N2}}
+\newcommand{\Ot}{\ce{O2}}
+
+\title{How Accurate Must Quantum Chemistry Be for Hypersonic Heating Predictions?}
+
+\author{Shaun Praneeth Raj\footnote{Undergraduate Student, Department of Electronics and Communication Engineering; corresponding author; shaunpraneethraj06@gmail.com.}}
+\affil{Anurag University, Hyderabad, Telangana 500088, India}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The dissociation energy of molecular nitrogen must be known to within about \SI{0.11}{\electronvolt} (\SI{4}{\mHa}) for the shock-layer temperature and the noncatalytic stagnation-point heat flux of a hypersonic vehicle to be predicted within 1 percent. This tolerance holds from 5 to \SI{9}{\kilo\metre\per\second} under every dissociated-flow model variation tested, whereas catalytic heating is nearly insensitive to it. It is derived from a two-temperature, five-species model of post-shock relaxation and used to judge a sample-based quantum diagonalization (SQD) of the nitrogen dissociation curve on three superconducting processors in a 52-qubit active space. The computed dissociation energies lie 1.4 to \SI{1.95}{\electronvolt} above a near-exact reference in the same basis, which shifts the equilibrium temperature and the noncatalytic heat flux by 12 to 17 percent. Random bitstrings with measured single-qubit frequencies reproduce the hardware energies near equilibrium. At dissociation, eleven jobs separate by device, from \SI{10}{\mHa} below the controls to \SI{10}{\mHa} above, an effect that subspace size does not explain. Classical selected configuration interaction (SCI) with the same number of determinants reproduces the reference dissociation energy within its \SI{0.04}{\electronvolt} uncertainty when the spin of the dissociated limit is left unconstrained, and misses it by \SI{0.41}{\electronvolt}, nearly four times the tolerance, when a pure singlet is enforced. For this shallow, unmitigated circuit and sampling budget the error is set by the sampling procedure rather than the hardware alone.
+\end{abstract}
+
+\section*{Nomenclature}
+
+{\renewcommand\arraystretch{1.0}
+\noindent\begin{longtable*}{@{}l @{\quad=\quad} l@{}}
+$D_0$ & dissociation energy from the ground vibrational level, eV \\
+$D_e$ & well depth of the potential energy curve, eV \\
+$E$ & electronic energy, Ha \\
+$e_v$ & vibrational energy per unit mass, J/kg \\
+$e_{v,s}$ & vibrational energy per unit mass of species $s$, J/kg \\
+$H$ & total enthalpy per unit mass, J/kg \\
+$\hat J$ & diagonal density--density operator of the trial state \\
+$\hat K$ & one-body orbital-rotation operator of the trial state \\
+$h$ & static enthalpy per unit mass, J/kg \\
+$h_D$ & chemical enthalpy of dissociated species at the boundary-layer edge, J/kg \\
+$h_{0e}$ & stagnation enthalpy at the boundary-layer edge, J/kg \\
+$k_B$ & Boltzmann constant, J/K \\
+$L_{\mathrm{relax}}$ & post-shock relaxation length, mm \\
+Le & Lewis number \\
+$m$ & mass flux, kg/(m$^2\cdot$s) \\
+$P$ & momentum flux, Pa \\
+Pr & Prandtl number \\
+$p$ & pressure, Pa \\
+$Q_{TV}$ & translational--vibrational energy exchange rate, W/m$^3$ \\
+$q_w$ & stagnation-point wall heat flux, W/cm$^2$ \\
+$R_n$ & nose radius, m \\
+$r$ & internuclear distance, \AA \\
+$r_e$ & equilibrium bond length, \AA \\
+$T$ & translational--rotational temperature, K \\
+$T_a$ & controlling temperature for dissociation, $\sqrt{T T_v}$, K \\
+$T_v$ & vibrational temperature, K \\
+$u$ & flow velocity, m/s \\
+$x$ & distance behind the shock, m \\
+$Y_s$ & mass fraction of species $s$ \\
+$\beta$ & stagnation-point velocity gradient, 1/s \\
+$\theta_d$ & characteristic dissociation temperature, K \\
+$\mu$ & dynamic viscosity, Pa$\cdot$s \\
+$\Phi_{\mathrm{HF}}$ & Hartree--Fock reference determinant \\
+$\Psi$ & trial wave function prepared on the quantum processor \\
+$\rho$ & density, kg/m$^3$ \\
+$\dot\omega_s$ & mass production rate of species $s$, kg/(m$^3\cdot$s) \\
+$\omega_e$ & harmonic vibrational frequency, cm$^{-1}$ \\
+\multicolumn{2}{@{}l}{\emph{Subscripts}}\\
+$e$ & boundary-layer edge \\
+$s$ & species index \\
+$\mathrm{eq}$ & equilibrium \\
+$w$ & wall \\
+$\infty$ & free stream \\
+\end{longtable*}}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+A vehicle entering the atmosphere at several kilometers per second compresses the air ahead of it through a strong bow shock. Immediately behind the shock the translational temperature can exceed \SI{20000}{\kelvin}, and the gas relaxes towards equilibrium by exciting molecular vibration and by breaking chemical bonds \cite{Anderson2006,Gnoffo1989}. Every \Nt{} molecule that dissociates removes an amount of energy equal to its dissociation energy $\Dz$ from the thermal motion of the gas. The value of $\Dz$ therefore enters the prediction of shock-layer temperature, of the length over which the gas relaxes, of the chemical composition at the edge of the boundary layer, and of the heat delivered to the vehicle surface. Recent work has shown that predictions of hypersonic experiments improve when the gas-phase physics is built up from \emph{ab initio} potential energy surfaces \cite{Grover2025,Notey2026}, which places the accuracy of electronic-structure calculations on the critical path of thermal protection design.
+
+Electronic-structure theory for bond breaking is a natural target for quantum computers \cite{McArdle2020,Bauer2020}. Stretching the triple bond of \Nt{} produces strong static correlation that single-reference methods describe poorly, and the dissociation curve of \Nt{} has become a standard test case for quantum algorithms on hardware \cite{RobledoMoreno2025,Weaving2025,McFarthing2026}. These studies report energies relative to classical references in hartree or millihartree. Such numbers answer whether a quantum calculation is correct as chemistry; they do not answer whether it is accurate enough to be useful to an engineer predicting a heat load. The connection between the two scales has not been made explicit for quantum-computed potentials.
+
+Nitrogen is chosen because its answer is known. The experimental $\Dz(\Nt)$ is known to better than \SI{0.01}{\electronvolt} \cite{HuberHerzberg1979}; the Active Thermochemical Tables give \SI{9.754}{\electronvolt} \cite{Ruscic2014}. No flow solver therefore needs a computed value, and nothing in this paper is meant to replace it. A known answer is what makes \Nt{} useful as a calibration case: the error of a quantum calculation can be measured exactly and expressed in engineering units, which is not possible for the quantities that actually lack data. Those quantities are the reason to compute potentials at all: state-resolved potential curves and rates for vibrationally and electronically excited \Nt, \Ot{} and \ce{NO}, which the state-to-state and quasi-classical-trajectory models of nonequilibrium air require \cite{Grover2025,Notey2026}; ionized and excited species at higher entry speeds; and ablation products of carbon-based heat shields, such as \ce{CN} and \ce{C2}, whose energetics are less well characterized. A method that cannot reproduce $\Dz(\Nt)$ to the required tolerance cannot be trusted for those cases, so the tolerance derived here is a necessary condition, not a sufficient one.
+
+This paper addresses the question directly: \emph{how accurate must a quantum-chemistry calculation of $\Dz(\Nt)$ be for hypersonic shock-layer and heating predictions to be trustworthy, and how close does present superconducting hardware come?} The work makes five contributions.
+\begin{enumerate}
+\item An end-to-end pipeline from a dissociation energy to post-shock nonequilibrium flow and stagnation-point heat flux, in which $\Dz$ enters through the thermochemistry, with its separate effect through the dissociation-rate exponent quantified.
+\item Accuracy requirements on $\Dz$ expressed in engineering units, tested over entry speeds from 5 to \SI{9}{\kilo\metre\per\second}, together with the finding that catalytic-wall heating is nearly blind to $\Dz$ whereas shock-layer temperature and non-catalytic heating are not.
+\item An \Nt{} dissociation curve from SQD on IBM Heron processors in a 52-qubit active space, measured against a near-exact DMRG reference in the same space, with repeat jobs on all three processors (eleven jobs at \SI{4.00}{\angstrom}), a random-bitstring control at three geometries with up to six seeds and a five-replicate bootstrap of the hardware samples, which separate what the processor contributes from what the classical part of SQD supplies.
+\item A classical selected-configuration-interaction baseline at exactly the subspace size of every SQD run, diagonalized by the same solver, which shows that a classical method of equal subspace size meets the engineering tolerance within the basis set when the dissociation limit is taken as the spin-mixed state, and misses it by a factor of about four when a pure singlet is enforced.
+\item The propagation of every computed $\Dz$ through the flow model, which turns the error of each method into a temperature and heat-flux error.
+\end{enumerate}
+No quantum advantage is claimed, and the classical baseline shows that none is present at this circuit depth and sampling budget. The purpose of the work is to define the accuracy target that a quantum method must meet, to measure the present distance from it, and to state the classical yardstick that a future quantum calculation must beat.
+
+\section{Related Work}
+\label{sec:related}
+
+\emph{Quantum algorithms for \Nt{} dissociation.} Robledo-Moreno \emph{et al.} \cite{RobledoMoreno2025} introduced SQD with local unitary cluster Jastrow (LUCJ) circuits \cite{Motta2023} on IBM Heron processors and treated \Nt{} in the same frozen-core cc-pVDZ space used here. SQD builds on quantum-selected configuration interaction \cite{Kanno2023}, in which the quantum computer proposes determinants and a classical computer diagonalizes the Hamiltonian in the subspace they span. Weaving \emph{et al.} \cite{Weaving2025} obtained the full \Nt{} curve with a contextual-subspace variational eigensolver on superconducting hardware, and McFarthing \emph{et al.} \cite{McFarthing2026} reported a half-qubit variant of SQD for the same system. The method used in the present paper follows \cite{RobledoMoreno2025}; the contribution lies downstream, in propagating the resulting curve into a flow prediction.
+
+\emph{Critique of sample-based methods.} Reinholdt \emph{et al.} \cite{Reinholdt2025} analyzed quantum-selected configuration interaction numerically, with \Nt{} as one of two test systems. They found that sampling from the ground-state distribution keeps returning determinants already seen, so that finding enough new determinants becomes inefficient as the target accuracy rises, and that where sampling is not the bottleneck the resulting expansions are less compact than those of classical selected-CI heuristics. Hardware noise raises a further question. Most raw bitstrings have the wrong particle number and reach the subspace only after configuration recovery, a classical step, has rewritten them, so an SQD energy obtained on hardware does not by itself show that the circuit contributed. Two recent studies sharpen this concern. Vaquero-Sabater \emph{et al.} \cite{VaqueroSabater2026} found for \Nt{} with LUCJ circuits that configuration recovery started from random configurations can build accurate configuration-interaction spaces on its own, and van Rossum \emph{et al.} \cite{vanRossum2026} showed that uniform random sampling reproduces SQD benchmarks when the size of the diagonalization subspace is not controlled, and concluded that fair benchmarks must fix that size. A recent review \cite{BonillaVargas2026} accepts the negative verdict of Reinholdt \emph{et al.} and reports, from the author's own small-system experiments, a classical configuration selector that outperforms generative samplers by more than a factor of two. TrimCI \cite{ZhangOtten2025} reaches state-of-the-art accuracy on iron--sulfur clusters by refining random determinants classically, with far fewer determinants than recent quantum-centric runs. The counter-evidence found is a constructed sparse problem on which sample-based Krylov diagonalization succeeded where selected CI failed at 49 qubits \cite{Kirby2026}. Hardware SQD studies that report agreement with full configuration interaction, for example on up to 16 qubits of an IQM processor \cite{AnuragKSV2026}, have not reported a random-sampling baseline. \Cref{sec:control,sec:sci} provide both baselines for the present calculation, a random-input control processed in exactly the same way and classical selected configuration interaction at the same subspace size. To the author's knowledge, no earlier study reports repeated hardware SQD jobs on several processors and on different days for the same system, which the repeat jobs here supply.
+
+\emph{\emph{Ab initio} chemistry in hypersonics.} Grover \emph{et al.} \cite{Grover2025} simulated a Mach 8.2 oxygen double-cone experiment with direct molecular simulation on \emph{ab initio} potentials, and Notey \emph{et al.} \cite{Notey2026} derived a reduced three-temperature model from quantum-chemistry data. Both are classical. Uncertainty-quantification studies of hypersonic heating have propagated the uncertainty of parameters such as the turbulent Prandtl number through Reynolds-averaged simulations \cite{WaveriderUQ2024}, and Grover and Valentini compared the nonequilibrium dissociation of nitrogen predicted by two independently developed \emph{ab initio} potential energy surfaces \cite{GroverValentini2022}. To the author's knowledge neither expresses the accuracy of the dissociation energy itself as a tolerance. Givi \emph{et al.} \cite{Givi2020} surveyed the prospects of quantum computing for aerospace engineering but did not quantify a chemistry accuracy requirement. To the author's knowledge, the present work is the first to place a hardware quantum-chemistry result on an engineering sensitivity curve for hypersonic heating.
+
+\section{Methods}
+\label{sec:methods}
+
+\Cref{fig:pipeline} summarizes the workflow. A potential energy curve yields the equilibrium bond length $r_e$, harmonic frequency $\omega_e$, well depth $\De$ and dissociation energy $\Dz$. These constants are passed to a thermochemical model of air, which drives a one-dimensional relaxation calculation behind a normal shock and a stagnation-point heat-flux correlation.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=3.2mm,
+  box/.style={draw=black!70,rounded corners=2pt,align=center,font=\footnotesize,inner sep=3pt,minimum width=0.55\textwidth},
+  arr/.style={-{Stealth[length=2mm]},black!70}]
+\node[box] (q) {Quantum: SQD on IBM Heron, (10e,26o), 52 qubits\\Classical: SCI at matched size, CASSCF, NEVPT2, CCSD(T)};
+\node[box,below=of q] (c) {Potential curve $E(r)$ $\rightarrow$ $r_e$, $\omega_e$, $\De$, $\Dz=\De-\mathrm{ZPE}$};
+\node[box,below=of c] (t) {Five-species air: formation enthalpies from $\Dz$};
+\node[box,below=of t] (s) {Post-shock two-temperature relaxation (Park kinetics)};
+\node[box,below=of s] (h) {Equilibrium edge state $\rightarrow$ Fay--Riddell heat flux};
+\draw[arr] (q)--(c); \draw[arr] (c)--(t); \draw[arr] (t)--(s); \draw[arr] (s)--(h);
+\end{tikzpicture}
+\caption{Pipeline from electronic structure to stagnation-point heating. Only the dissociation energy is taken from the potential energy curve; it enters the flow model through the atomic formation enthalpies and, through them, the equilibrium composition and backward rates.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Post-shock nonequilibrium flow}
+The flow behind a stationary normal shock is treated as steady and one-dimensional. Mass, momentum and total enthalpy are conserved, $\rho u = m$, $p+\rho u^2=P$ and $h+u^2/2=H$, and the species mass fractions $Y_s$ and the vibrational energy $e_v$ are advanced by
+\begin{equation}
+m\frac{\mathrm{d}Y_s}{\mathrm{d}x}=\dot\omega_s,\qquad
+m\frac{\mathrm{d}e_v}{\mathrm{d}x}=Q_{TV}+\sum_s\dot\omega_s\,e_{v,s}(\Tv).
+\end{equation}
+Five species are considered: \Nt, \Ot, \ce{NO}, \ce{N} and \ce{O}. Translation and rotation share the temperature $T$, while the molecular vibrational modes share a separate temperature $\Tv$ and are modelled as harmonic oscillators \cite{Gnoffo1989}. Given $Y_s$ and $e_v$ at a station, the state follows from the conservation laws without iteration: eliminating $p$ and $T$ in favor of the velocity reduces the energy equation to a quadratic in $u$, whose smaller positive root is the subsonic post-shock solution. The resulting system is integrated with an implicit Radau method. Across the shock itself composition and $e_v$ are frozen.
+
+Chemistry follows Park's five-reaction air model \cite{Park1993}, with three dissociation reactions and two Zeldovich exchange reactions. Dissociation is driven by the controlling temperature $T_a=\sqrt{T\Tv}$. Energy exchange between translation and vibration uses the Landau--Teller form with relaxation times from the Millikan--White correlation \cite{MillikanWhite1963} and Park's high-temperature collision-limited correction \cite{Park1993}. Vibration--dissociation coupling is non-preferential: a dissociating molecule removes the average vibrational energy of its species.
+
+Of the potential energy curve, only $\Dz$ enters the flow model; the harmonic frequency is not used, for the reason given in \cref{sec:d0}. $\Dz$ enters through the thermochemistry. The formation enthalpy of atomic nitrogen is set to $\Dz(\Nt)/2$ per atom, so the energy stored in dissociated gas follows the supplied value, and the equilibrium constants, hence the backward rates and the equilibrium composition obtained by Gibbs-energy minimization with element potentials, follow the same formation enthalpies. The formation enthalpy of \ce{NO} is held fixed when $\Dz$ is varied. The activation temperature in Park's forward rate of \ce{N2 + M -> 2N + M} is kept at its fitted value of \SI{113200}{\kelvin}. Park's prefactors and exponents were fitted to rate data together with that activation temperature, so replacing it by $\Dz/k_B$ would change the forward rate without re-fitting the rest of the expression and would mix an error in the thermochemistry with an error in the rate. The size of that second effect is reported separately in \cref{sec:sens}. The reference value is $\Dz(\Nt)=\SI{9.754}{\electronvolt}$ (\SI{941.1}{\kilo\joule\per\mole}), the thermochemical value carried by the species data of the flow model. It differs from the spectroscopic value of \SI{9.759}{\electronvolt} in \cref{tab:d0} by \SI{5}{\milli\electronvolt}, which is negligible against every tolerance derived below.
+
+\subsection{Stagnation-point heating}
+The boundary-layer edge state at the stagnation point is taken as the equilibrium state at the post-shock stagnation enthalpy and pressure. This assumes that the relaxation length is small against the shock standoff distance. At the reference condition the relaxation length is \SI{5.45}{\milli\metre}, against a standoff distance of the order of 0.05 to $0.08\,R_n$ from the usual density-ratio estimate, so the assumption holds there. It follows that the tolerances for temperature and heating are insensitive to rate data by construction of the edge state rather than as an independent finding, and they should not be extended to high altitudes or small nose radii, where the shock layer is not in equilibrium. Convective heat flux is evaluated with the Fay--Riddell correlation \cite{FayRiddell1958},
+\begin{equation}
+\begin{split}
+q_w={}&0.763\,\mathrm{Pr}^{-0.6}(\rho_w\mu_w)^{0.1}(\rho_e\mu_e)^{0.4}\sqrt{\beta}\\
+&\times(h_{0e}-h_w)\Bigl[1+(\mathrm{Le}^{0.52}-1)\frac{h_D}{h_{0e}}\Bigr],
+\end{split}
+\end{equation}
+where $\beta=R_n^{-1}\sqrt{2(p_e-p_\infty)/\rho_e}$ is the Newtonian velocity gradient and $h_D$ is the chemical enthalpy carried by dissociated species at the edge. For a fully catalytic wall the atoms recombine at the surface and release $h_D$ there. For a non-catalytic wall with a frozen boundary layer that enthalpy is not released, and the driving enthalpy difference becomes $h_{0e}-h_w-h_D$. Both limits are reported. The Sutton--Graves correlation \cite{SuttonGraves1971} serves as an independent check.
+
+The reference condition is a free-stream velocity of \SI{7}{\kilo\metre\per\second} at \SI{60}{\kilo\metre} altitude ($T_\infty=\SI{247}{\kelvin}$, $p_\infty=\SI{21.96}{\pascal}$), a nose radius of \SI{1}{\metre} and a wall temperature of \SI{300}{\kelvin}. The heat-flux evaluation uses $\mathrm{Pr}=0.71$, $\mathrm{Le}=1.4$ and Sutherland viscosity.
+
+\subsection{Verification of the flow model}
+Conservation residuals along the relaxation zone remain below $2\times10^{-15}$ in relative terms, and the relaxed end state agrees with the model's own Gibbs equilibrium to better than $10^{-8}$\,\si{\kelvin}, so the kinetic and thermodynamic descriptions are mutually consistent. The equilibrium post-shock temperature agrees with Cantera, restricted to the same five species with NASA nine-coefficient thermodynamics, to within 0.4\,\% at 5 and \SI{7}{\kilo\metre\per\second} and 0.8\,\% at \SI{8}{\kilo\metre\per\second}; at \SI{9}{\kilo\metre\per\second} the model without electronic excitation lies 4.8\,\% above Cantera. Carrying the electronic levels of all five species at $\Tv$ (the variant of \cref{tab:robust}) brings the difference to within 0.25\,\% at every speed from 5 to \SI{9}{\kilo\metre\per\second}, so the residual difference is attributed to electronic excitation. Allowing ionization in Cantera lowers the equilibrium temperature by less than 0.1\,\% up to \SI{8}{\kilo\metre\per\second} and by 1.1\,\% at \SI{9}{\kilo\metre\per\second}. The catalytic Fay--Riddell heat flux lies 7 to 9\,\% above the Sutton--Graves value, which is typical agreement for these correlations.
+
+\subsection{Classical electronic-structure references}
+Classical potential curves for \Nt{} were computed with PySCF \cite{Sun2020} in the cc-pVDZ and cc-pVTZ basis sets \cite{Dunning1989} using full-valence CASSCF(10e,8o), strongly contracted NEVPT2 on the CASSCF reference \cite{Angeli2001}, and CCSD(T) \cite{Raghavachari1989} near equilibrium. Experimental constants are taken from Huber and Herzberg \cite{HuberHerzberg1979}. Spectroscopic constants are obtained from a quartic polynomial fitted to the seven points nearest the minimum. The well depth $\De$ is the energy difference between the fitted minimum and the most stretched geometry, and $\Dz=\De-\mathrm{ZPE}$ with a Morse estimate of the zero-point energy.
+
+\subsection{Near-exact reference in the hardware active space}
+To measure the SQD error directly, the ground-state energy in the same (10e,26o) space was computed with the density matrix renormalization group (DMRG) \cite{White1992} using block2 \cite{Zhai2023}, from the same integrals that the SQD runs used. Spin-adapted DMRG was run with Fiedler orbital ordering at bond dimensions of 150, 250, 350 and 450, reusing the wavefunction between steps, and the energy was extrapolated linearly in the discarded weight from the three largest bond dimensions. Where a small-bond-dimension sweep had not converged, only the two largest bond dimensions were used. The extrapolation changes the energy by 0.4 to \SI{1.6}{\mHa}, and this full distance is taken as the uncertainty of the reference. As an independent check of the dissociation limit, the frozen-core full configuration interaction energy of the \ce{N} atom in its $^4S$ ground state was computed in the same basis; twice this value lies \SI{1.4}{\mHa} below the DMRG energy at \SI{4.00}{\angstrom}, which is consistent with the small residual interaction and the slightly different frozen 1s orbitals at that separation.
+
+Every well depth in this paper is measured to the same endpoint, the energy at \SI{4.00}{\angstrom}: for CASSCF and NEVPT2 from the scan continued to that separation, for CCSD(T), which cannot follow the bond with a restricted reference, from a spin-broken UHF-UCCSD(T) calculation at \SI{4.00}{\angstrom}, and for SQD and DMRG directly. Moving the endpoint to \SI{8.00}{\angstrom} or to separated atoms changes the well depth by at most \SI{0.04}{\electronvolt} for any method (CASSCF 0.003, CCSD(T) 0.004, NEVPT2 0.012 to 0.017, DMRG \SI{0.038}{\electronvolt}), well below the tolerance derived in \cref{sec:sens}.
+
+\subsection{Active space and Hamiltonian}
+The quantum calculations use the frozen-core cc-pVDZ space of \Nt: the two \ce{N} 1s orbitals are frozen at the restricted Hartree--Fock (RHF) level and the remaining 10 electrons are correlated in 26 spatial orbitals. Under the Jordan--Wigner mapping this space requires 52 qubits, one per spin orbital, and its full determinant space contains $\binom{26}{5}^2\approx4.3\times10^9$ determinants, which is beyond routine exact diagonalization. One- and two-electron integrals, the core energy, the RHF energy and CCSD amplitudes in the same space were generated for eight bond lengths, $r=0.98$, 1.04, 1.08, 1.12, 1.16, 1.24, 1.70 and \SI{4.00}{\angstrom}. The last geometry represents the dissociation limit.
+
+A smaller full-valence space, CAS(10e,8o) on 16 qubits, was used for checks on a classical simulator, where the exact (CASCI) energy is available.
+
+\subsection{Circuits and hardware execution}
+Trial states are prepared with a single layer of the spin-balanced LUCJ ansatz \cite{Motta2023},
+\begin{equation}
+|\Psi\rangle=e^{-\hat K}e^{\hat K}e^{i\hat J}e^{-\hat K}|\Phi_{\mathrm{HF}}\rangle ,
+\end{equation}
+where $\hat K$ is a one-body orbital rotation and $\hat J$ a diagonal density--density operator. The parameters are taken from the CCSD amplitudes without variational optimization, as in \cite{RobledoMoreno2025}. The density--density interactions are restricted to pairs that are adjacent on the heavy-hex lattice: same-spin interactions between neighboring orbitals along each spin chain and opposite-spin interactions only where the two chains are connected through the lattice. Pairs outside this pattern are dropped, which keeps the circuit free of routing overhead.
+
+Circuits were built with ffsim and transpiled with Qiskit \cite{JavadiAbhari2024} at optimization level 3 for 156-qubit IBM Heron processors. After transpilation each circuit contains 1,604 to 1,708 two-qubit gates with a two-qubit depth of 100 to 104 and a total depth of about 420. The full curve was run on \texttt{ibm\_kingston}. The geometries at 1.12, 1.70 and \SI{4.00}{\angstrom} were repeated on \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} to measure the variation between processors, and the \SI{4.00}{\angstrom} job was repeated once on \texttt{ibm\_kingston} two days after the first and once on \texttt{ibm\_fez} five days after the first, to measure the variation between jobs on the same processor. On 3 December the stretched geometry was run six more times: the November circuit was resubmitted unchanged twice on \texttt{ibm\_kingston}, twice on \texttt{ibm\_marrakesh} and once on \texttt{ibm\_fez}, and one further \texttt{ibm\_kingston} job used a fresh transpilation and fresh LUCJ parameters. The CCSD iteration at \SI{4.00}{\angstrom} does not converge, so the amplitudes, and with them the circuit parameters, depend on where it stops: a recomputation gave $-108.5397$ against $-108.4997$\,\si{\hartree} in November, with one- and two-electron integrals identical to $10^{-14}$. Each job used 100,000 shots and consumed 29 to \SI{30}{\second} of quantum processor time, for a total of \SI{655}{\second} over twenty-two jobs under the IBM Quantum Open Plan. No error mitigation was applied; the robustness of SQD rests on the configuration-recovery step described next.
+
+\subsection{Sample-based quantum diagonalization}
+The measured bitstrings are processed with the qiskit-addon-sqd package. A bitstring is a candidate determinant; noise produces many with the wrong number of electrons of each spin. Configuration recovery corrects these by flipping bits according to the average orbital occupations obtained in the previous iteration, with the Hartree--Fock occupations used initially. From the corrected set, three batches of 300 samples are drawn. Between iterations the configurations whose amplitude in the lowest-energy batch exceeds $10^{-4}$ (the default carry-over policy of qiskit-addon-sqd) are added to the next subspace, so the subspace grows with the iteration count, from 1.7 to $3.5\times10^5$ determinants at the first iteration to the final dimensions given below. For each batch the subspace is spanned by all products of the unique $\alpha$ and $\beta$ strings, with spin symmetrization, and the Hamiltonian is diagonalized in that subspace. The occupations of the resulting ground state seed the next round of recovery. Twelve iterations were performed at every geometry, and the reported energy is the lowest batch energy at the last iteration. Because the energy is the lowest eigenvalue of the Hamiltonian projected onto a subspace of the full space, it is variational with respect to the exact energy in the (10e,26o) space.
+
+\emph{Random-bitstring control.} To test whether the hardware samples carry information that the classical part of the procedure cannot supply, the post-processing was repeated with the measured bitstrings replaced by random ones of the same number and length, with every other setting unchanged: Hamiltonian, batch size, number of batches, iteration count and the seed of the batch sampler. The main control draws each bit independently with the frequency measured for that qubit on hardware at the same geometry. It therefore keeps the one-body content of the data, including the excess occupation of the low orbitals, and a similar number of valid strings, so the first iteration and every later recovery step run exactly as for the hardware data; it removes every correlation between bits. Uniformly random bits cannot serve as a matched control, because only about one string in $10^6$ has the correct particle numbers and the first iteration of the procedure requires valid strings. To measure the scatter of the control itself, it was run with six seeds at \SI{4.00}{\angstrom} (2026 to 2031) and two each at \SI{1.12}{\angstrom} and \SI{1.70}{\angstrom} (2026, 2027). The statistical uncertainty of the hardware result was estimated by a bootstrap: the \texttt{ibm\_kingston} shots at \SI{1.12}{\angstrom} were resampled with replacement five times and each replicate was processed with the same settings.
+
+Post-processing was carried out on four-core cloud processors. Package versions were pinned only for the later runs: the bootstrap replicates used qiskit 2.6.2 and qiskit-addon-sqd 0.14.1 (PySCF 2.15.1, ffsim 0.0.86), and the final sessions of the December jobs used qiskit 2.6.3 and qiskit-addon-sqd 0.14.2. Earlier sessions used the versions current at the time, which were not recorded. To test whether the package version matters, the \texttt{ibm\_kingston} run at \SI{1.12}{\angstrom} was recomputed from the stored samples with the December versions (qiskit-addon-sqd 0.14.2), and its final energy agreed with the original run to the six decimals stored, within \SI{0.001}{\mHa}. The final subspace dimension ranges from $1.5\times10^6$ to $3.2\times10^6$ determinants for the hardware runs and reaches $3.7\times10^6$ for the controls at \SI{1.70}{\angstrom}, roughly $4\times10^{-4}$ to $9\times10^{-4}$ of the full space. One geometry required 2.3 to \SI{3.5}{\hour} near equilibrium, 6 to \SI{7.5}{\hour} at \SI{1.70}{\angstrom} and 12 to \SI{15}{\hour} at \SI{4.00}{\angstrom}.
+
+\subsection{Classical selected CI at matched subspace size}
+\label{sec:scimethod}
+SQD diagonalizes the Hamiltonian in a product space $S\times S$ of $\alpha$ and $\beta$ strings, and its accuracy at a given cost is set by which strings enter $S$. The natural classical yardstick is therefore a subspace of the same form and size chosen without quantum input, and a fair comparison must fix that size, because both energies fall as the subspace grows \cite{vanRossum2026}. Selected configuration interaction (SCI) provides such a subspace. Starting from RHF, the heat-bath-type selector of PySCF \cite{Sun2020} adds strings whose Hamiltonian coupling to the current wavefunction, weighted by its amplitude, exceeds a threshold; the threshold is lowered stage by stage from $3\times10^{-3}$ until the product space exceeds 1.3 times the largest SQD subspace at that geometry. For every SQD run the strings are then ranked by their weight in this vector, the $n=\sqrt{d}$ heaviest are kept for both spins, where $d$ is the final SQD subspace dimension, and the Hamiltonian is diagonalized in that fixed space with the same PySCF routine that qiskit-addon-sqd calls. The SCI and SQD energies therefore share the Hamiltonian, the orbitals, the form and size of the subspace and the eigensolver, and differ only in how the strings were chosen. Like SQD, the SCI calculation imposes no spin constraint, and $\langle S^2\rangle$ is reported. A second calculation at \SI{4.00}{\angstrom} adds a penalty on $\langle S^2\rangle$ to force a pure singlet; the reported energy excludes the penalty. Each geometry took 21 to \SI{52}{\minute} on the same four-core processors used for SQD.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Sensitivity of the flow to the dissociation energy}
+\label{sec:sens}
+\Cref{tab:baseline} lists the reference solution with the experimental $\Dz$. The frozen post-shock temperature of \SI{23848}{\kelvin} falls to an equilibrium value of \SI{6269}{\kelvin} as vibration is excited and the molecules dissociate. Oxygen dissociates almost completely, and roughly half of the nitrogen mass is atomic at equilibrium.
+
+\begin{table}[t]
+\centering
+\caption{Reference post-shock solution at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}, $R_n=\SI{1}{\metre}$, with $\Dz(\Nt)=\SI{9.754}{\electronvolt}$.}
+\label{tab:baseline}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Frozen post-shock $T$ & \SI{23848}{\kelvin} \\
+Equilibrium post-shock $T$ & \SI{6269}{\kelvin} \\
+Peak $\Tv$ & \SI{12170}{\kelvin} \\
+Relaxation length (5\,\% band) & \SI{5.45}{\milli\metre} \\
+Equilibrium $Y$ (\Nt, \ce{N}, \ce{O}, \ce{NO}) & 0.391, 0.375, 0.232, 0.003 \\
+$q_w$, catalytic wall (Fay--Riddell) & \SI{113.6}{\watt\per\square\centi\metre} \\
+$q_w$, non-catalytic wall & \SI{33.9}{\watt\per\square\centi\metre} \\
+$q_w$, Sutton--Graves & \SI{104.9}{\watt\per\square\centi\metre} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{fig:sens} shows how five predicted quantities respond when $\Dz(\Nt)$ is perturbed by up to $\pm\SI{1.2}{\electronvolt}$. Over this range the response of the temperatures and heat fluxes is close to linear, while that of the relaxation length is curved. A larger $\Dz$ means that less nitrogen dissociates and less energy is absorbed by chemistry, so the equilibrium temperature rises and less chemical enthalpy is locked in atoms at the boundary-layer edge. With Park's forward rate held fixed, a larger $\Dz$ also lowers the equilibrium constant and so speeds up recombination, and the gas reaches its less-dissociated equilibrium sooner: the relaxation length shortens.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/fig_sens.pdf}
+\caption{Percentage change in five flow predictions against the error in $\Dz(\Nt)$ at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}. The shaded band marks chemical accuracy, \SI{1.6}{\mHa} or \SI{0.043}{\electronvolt}. Dashed lines mark the errors of NEVPT2 in two basis sets; the gray band spans the hardware SQD results of this work, from \texttt{ibm\_marrakesh} (\SI{10.07}{\electronvolt}) to \texttt{ibm\_kingston} (\SI{10.59}{\electronvolt}).}
+\label{fig:sens}
+\end{figure}
+
+\Cref{tab:sens} gives the local sensitivities and converts them into tolerances. The relaxation length is the most sensitive quantity, followed by the non-catalytic heat flux and the equilibrium temperature. To keep the equilibrium temperature or the non-catalytic heat flux within 1\,\% the error in $\Dz$ must stay below about 0.12 to \SI{0.13}{\electronvolt}, or \SI{5}{\mHa}. Chemical accuracy, \SI{1.6}{\mHa}, corresponds to a 0.3\,\% error in equilibrium temperature and is sufficient for these quantities. The relaxation length would need $\Dz$ to within \SI{0.03}{\electronvolt} (\SI{1.2}{\mHa}), tighter than chemical accuracy, but as shown below its uncertainty is dominated by the rate data.
+
+\begin{table}[t]
+\centering
+\caption{Local sensitivity to $\Dz(\Nt)$ and the largest $\Dz$ error that keeps each quantity within 1\,\%.}
+\label{tab:sens}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Quantity & \% per eV & \multicolumn{2}{c}{Tolerance for 1\,\%} \\
+\cmidrule(l){3-4}
+ & & eV & mHa \\
+\midrule
+Equilibrium $T$ & 7.7 & 0.13 & 4.8 \\
+Peak $\Tv$ & $-0.9$ & 1.1 & 39 \\
+Relaxation length & $-31.4$ & 0.03 & 1.2 \\
+$q_w$, catalytic & 0.5 & 2.0 & 73 \\
+$q_w$, non-catalytic & 8.1 & 0.12 & 4.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The catalytic-wall heat flux is the exception. Its sensitivity is only 0.5\,\% per electronvolt. On a fully catalytic surface the energy that dissociation removes from the gas is returned when the atoms recombine at the wall, so the total heat load depends mainly on the stagnation enthalpy, which is fixed by the flight condition. A $\Dz$ error therefore matters for convective heating only to the extent that the surface is not catalytic, which is the usual design assumption for reusable thermal protection materials. The same sweep for \Ot{} gives sensitivities of $-0.7$\,\% per eV for equilibrium temperature and $-0.8$\,\% per eV for non-catalytic heating, an order of magnitude below those for \Nt, because oxygen is almost fully dissociated at this condition regardless of its exact bond energy.
+
+\emph{Thermochemistry and rate.} If $\Dz$ also set the activation temperature of the forward dissociation rate, as in a model that ties $\theta_d$ to $\Dz$, the two effects would partly cancel. For the hardware value, $\Dz=\SI{10.59}{\electronvolt}$, the thermochemistry alone shortens the relaxation length by 20.6\,\% and shifting the \Nt{} rate exponent alone lengthens it by 22.5\,\%; applied together they give $-2.7$\,\%, which is the product of the two and hides both. A model that tied the activation temperatures of all three dissociation reactions to the computed energies, as an earlier version of the code did, would in addition move the \ce{NO} exponent, because $\Dz(\ce{NO})$ follows from the nitrogen formation enthalpy when the \ce{NO} formation enthalpy is held fixed (\SI{+0.42}{\electronvolt} here), and would report a net change of $+9.8$\,\%. The rate channel leaves the equilibrium temperature and both heat fluxes unchanged to better than 0.01\,\%, because these are set by the equilibrium state, and changes the peak vibrational temperature by 2.7\,\%. The tolerances for equilibrium temperature and heating therefore do not depend on how the rate is modelled.
+
+\Cref{tab:scope} tests whether these tolerances depend on the flight condition and how they compare with kinetic uncertainty. Over entry speeds from 5 to \SI{9}{\kilo\metre\per\second} at \SI{60}{\kilo\metre}, the $\Dz$ error that moves equilibrium temperature or non-catalytic heating by 1\,\% stays between 0.11 and \SI{0.16}{\electronvolt}, so a single design tolerance of \SI{0.11}{\electronvolt} (\SI{4}{\mHa}), the smallest of these values, applies at every speed. At \SI{9}{\kilo\metre\per\second} the model without electronic excitation overpredicts the equilibrium temperature by 4.8\,\% (verification subsection); with electronic excitation included the tolerances there are 0.42\,\si{\electronvolt} for temperature and 0.23\,\si{\electronvolt} for non-catalytic heating, so the values of \cref{tab:scope} and the design tolerance are conservative at that speed. The relaxation length behaves differently: its tolerance is 0.03 to \SI{0.05}{\electronvolt}, and changing the Park \Nt{} dissociation rate by a factor of two, a typical uncertainty for such rates, changes it by 18 to 21\,\%, as much as a $\Dz$ error of 0.57 to \SI{0.66}{\electronvolt}. The same rate change leaves the equilibrium temperature and both heat fluxes unchanged, because they are set by thermodynamics rather than kinetics. The accuracy requirement on $\Dz$ is therefore meaningful for equilibrium temperature and non-catalytic heating, whereas the relaxation length is limited by kinetic data at present and is not used to set the target.
+
+\begin{table}[t]
+\centering
+\caption{Robustness of the $\Dz$ tolerance. Top: $\Dz$ error (eV) that changes each quantity by 1\,\% at five entry speeds (\SI{60}{\kilo\metre}, $R_n=\SI{1}{\metre}$). Bottom: change at \SI{7}{\kilo\metre\per\second} when the \Nt{} dissociation rate is halved or doubled.}
+\label{tab:scope}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$u$ (\si{\kilo\metre\per\second}) & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+Equilibrium $T$ & 0.15 & 0.13 & 0.13 & 0.16 & 0.14 \\
+Relaxation length & 0.03 & 0.04 & 0.03 & 0.03 & 0.05 \\
+$q_w$, non-catalytic & 0.12 & 0.12 & 0.12 & 0.16 & 0.11 \\
+$q_w$, catalytic & 11.5 & 4.3 & 2.0 & 1.5 & 1.9 \\
+\midrule
+ & \multicolumn{2}{c}{$k_d\times0.5$} & & \multicolumn{2}{c}{$k_d\times2$} \\
+Relaxation length & \multicolumn{2}{c}{$+17.8$\,\%} & & \multicolumn{2}{c}{$-20.7$\,\%} \\
+Peak $\Tv$ & \multicolumn{2}{c}{$+2.6$\,\%} & & \multicolumn{2}{c}{$-3.7$\,\%} \\
+$T_{\mathrm{eq}}$, $q_w$ (both walls) & \multicolumn{2}{c}{$<0.01$\,\%} & & \multicolumn{2}{c}{$<0.01$\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:robust} repeats the tolerance calculation at \SI{7}{\kilo\metre\per\second} with each simplification of the flow model removed in turn. Anharmonic vibrational levels truncated at $\Dz$, and electronic excitation of all five species carried at $\Tv$ following Park's two-temperature convention, change the tolerance for equilibrium temperature and non-catalytic heating by less than \SI{0.004}{\electronvolt}. A preferential vibration--dissociation coupling, in which each dissociation removes $0.3\,\Dz$ of vibrational energy \cite{CandlerMacCormack1991}, lowers the peak vibrational temperature from \num{12170} to \SI{9740}{\kelvin}, so most of the overshoot of $\Tv$ above $T$ obtained with the non-preferential model is an artifact of that model, and doubles the relaxation length to \SI{11.7}{\milli\metre}; the $\Dz$ tolerances are unchanged. Halving or doubling the Zeldovich exchange rates or the Millikan--White relaxation times moves only the relaxation-length tolerance, between 0.024 and \SI{0.042}{\electronvolt}. Changing the Prandtl number by $\pm20\,\%$ scales both heat fluxes by the same factor and leaves every tolerance unchanged; the Lewis number enters only the catalytic flux, whose tolerance stays above \SI{1.3}{\electronvolt}. At 50 and \SI{70}{\kilo\metre} the tolerances lie between 0.12 and \SI{0.14}{\electronvolt}. At \SI{4}{\kilo\metre\per\second}, where only 0.2\,\% of the mass is atomic nitrogen at equilibrium, they relax to \SI{1.5}{\electronvolt} for temperature and \SI{0.65}{\electronvolt} for non-catalytic heating, so the \SI{0.11}{\electronvolt} target applies where \Nt{} dissociation is substantial, which is the regime of interest. Across every dissociated-flow variant of \cref{tab:robust}, the tolerance for equilibrium temperature and non-catalytic heating stays between 0.12 and \SI{0.14}{\electronvolt}; together with \cref{tab:scope} this fixes the design tolerance at \SI{0.11}{\electronvolt}, which applies to every dissociated-flow variation tested but not to the \SI{4}{\kilo\metre\per\second} case.
+
+\begin{table}[t]
+\centering
+\caption{$\Dz$ error (eV) that changes each quantity by 1\,\% under variations of the flow model, at \SI{7}{\kilo\metre\per\second} and \SI{60}{\kilo\metre} unless stated. $T_{\mathrm{eq}}$: equilibrium temperature; $L$: relaxation length; $q_{\mathrm{nc}}$, $q_{\mathrm{c}}$: non-catalytic and catalytic heating.}
+\label{tab:robust}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ & $L$ & $q_{\mathrm{c}}$ \\
+\midrule
+Baseline & 0.131 & 0.124 & 0.032 & 1.98 \\
+Anharmonic vibration & 0.130 & 0.123 & 0.031 & 1.99 \\
+Electronic excitation & 0.133 & 0.121 & 0.027 & 2.07 \\
+Both & 0.133 & 0.120 & 0.027 & 2.08 \\
+Preferential V--D coupling & 0.131 & 0.124 & 0.033 & 1.98 \\
+Exchange rates $\times0.5$ / $\times2$ & 0.131 & 0.124 & 0.024 / 0.042 & 1.98 \\
+Relaxation times $\times0.5$ / $\times2$ & 0.131 & 0.124 & 0.026 / 0.039 & 1.98 \\
+$Pr\pm20\,\%$ & 0.131 & 0.124 & 0.032 & 1.98 \\
+$Le-20\,\%$ / $+20\,\%$ & 0.131 & 0.124 & 0.032 & 1.30 / 3.37 \\
+\SI{50}{\kilo\metre} & 0.133 & 0.127 & 0.035 & 2.12 \\
+\SI{70}{\kilo\metre} & 0.138 & 0.122 & 0.029 & 1.83 \\
+\SI{4}{\kilo\metre\per\second} & 1.50 & 0.65 & 1.07 & 17.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For calibration, NEVPT2 underestimates the experimental $\Dz(\Nt)$ by \SI{1.04}{\electronvolt} in cc-pVDZ and by \SI{0.37}{\electronvolt} in cc-pVTZ. Even the triple-zeta multireference result produces a 2.8\,\% error in equilibrium temperature and a 2.9\,\% error in non-catalytic heating. Basis-set incompleteness, rather than the treatment of correlation, dominates the classical error budget at this level.
+
+\subsection{Checks in a 16-qubit active space}
+\label{sec:small}
+Two checks were performed in the CAS(10e,8o) space on a noiseless simulator. A variational LUCJ calculation with two layers lies \SI{5.7}{\mHa} above the exact CASCI energy at equilibrium and \SI{12.9}{\mHa} above it at \SI{2.0}{\angstrom}; the error grows as the bond stretches and would bias $\Dz$ upward. Sampling the CCSD-initialized LUCJ state without noise returns the Hartree--Fock determinant in about 99.8\,\% of shots, and SQD then remains 17 to \SI{83}{\mHa} above CASCI because the sampled support is too narrow. Adding 3\,\% synthetic bit-flip noise broadens the support, and SQD with configuration recovery then lies within 0.2 to \SI{4}{\mHa} of CASCI, with $\Dz=\SI{7.97}{\electronvolt}$ against the CASCI value of \SI{8.01}{\electronvolt}. In a space of only 3,136 determinants this is close to exact diagonalization and says little about hardware performance, which is why the hardware study uses the 52-qubit space.
+
+\subsection{Hardware potential energy curve}
+\Cref{fig:pes} and \cref{tab:pes} present the SQD energies from \texttt{ibm\_kingston} together with RHF and CCSD in the same active space, and the DMRG reference. Measured against DMRG, SQD lies 21.3 to \SI{24.1}{\mHa} above the exact energy at every geometry from 0.98 to \SI{1.24}{\angstrom}, \SI{34.0}{\mHa} above it at \SI{1.70}{\angstrom} and \SI{94.8}{\mHa} above it at \SI{4.00}{\angstrom}. Near equilibrium the error is therefore large but almost constant, with a spread of only \SI{2.8}{\mHa} over six geometries, while at the stretched geometries it grows several-fold. CCSD itself lies 10 to \SI{20}{\mHa} above the exact energy near equilibrium, as expected for this system \cite{Larsen2000}, so the SQD error relative to CCSD (7.5 to \SI{12.8}{\mHa}) understates the true error by about a factor of two. At 1.70 and \SI{4.00}{\angstrom} CCSD is 56 and \SI{456}{\mHa} above the exact energy, which is the well-known breakdown of single-reference coupled cluster for a stretched triple bond \cite{Chan2004}; the apparent SQD values below CCSD at these geometries reflect that failure, not an accurate SQD energy.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_pes.pdf}
+\caption{(a) \Nt{} energies in the frozen-core cc-pVDZ (10e,26o) space: RHF, CCSD, SQD after 12 configuration-recovery iterations on \texttt{ibm\_kingston}, classical selected CI (SCI) in a subspace of the same size, and the near-exact DMRG reference from the same integrals. (b) Error against DMRG. Near equilibrium the SQD error is a nearly constant 21 to \SI{24}{\mHa}, larger than the CCSD error of 10 to \SI{20}{\mHa} and four times that of SCI; it grows to \SI{34}{\mHa} at \SI{1.70}{\angstrom} and \SI{95}{\mHa} at \SI{4.00}{\angstrom}, where CCSD fails and SCI stays at \SI{5}{\mHa}.}
+\label{fig:pes}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{SQD energies on \texttt{ibm\_kingston} after 12 iterations, their error relative to CCSD and to the DMRG reference in the same space, final subspace dimension, and the energy change in the last iteration.}
+\label{tab:pes}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccrc@{}}
+\toprule
+$r$ & $E_{\mathrm{SQD}}$ & $-E_{\mathrm{CCSD}}$ & $-E_{\mathrm{DMRG}}$ & Dim. & Last $\Delta E$ \\
+(\si{\angstrom}) & (Ha) & (mHa) & (mHa) & ($10^6$) & (mHa) \\
+\midrule
+0.98 & $-109.18378$ & $+12.8$ & $+22.9$ & 2.09 & $-1.0$ \\
+1.04 & $-109.23708$ & $+9.5$ & $+21.3$ & 2.15 & $-1.5$ \\
+1.08 & $-109.25084$ & $+10.0$ & $+23.2$ & 2.14 & $-1.5$ \\
+1.12 & $-109.25534$ & $+8.6$ & $+23.2$ & 2.26 & $-1.1$ \\
+1.16 & $-109.25107$ & $+7.5$ & $+24.1$ & 2.44 & $-1.6$ \\
+1.24 & $-109.22885$ & $+2.2$ & $+22.4$ & 2.51 & $-2.2$ \\
+1.70 & $-109.00993$ & $-21.5$ & $+34.0$ & 2.78 & $-2.3$ \\
+4.00 & $-108.86087$ & $-361.2$ & $+94.8$ & 1.84 & $-6.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the hardware samples contribute}
+\label{sec:control}
+Only a small part of the raw data consists of valid determinants. At \SI{1.12}{\angstrom}, 1.2\,\% of the \texttt{ibm\_kingston} shots have five electrons of each spin, against 0.5 and 0.3\,\% on \texttt{ibm\_fez} and \texttt{ibm\_marrakesh}, and the mean count per spin is 8.0 to 9.2 rather than 5. The Hartree--Fock determinant, which the noiseless circuit returns in almost every shot (\cref{sec:small}), appears in 0.05\,\% of the \texttt{ibm\_kingston} shots. Averaged over all shots the five lowest orbitals are occupied with probability 0.49 to 0.51 and the other 21 with 0.28 to 0.30, so the data are dominated by noise but not structureless.
+
+\Cref{tab:control} and \cref{fig:conv} compare SQD on the hardware samples with the marginal-matched control, run with identical settings. The first iteration uses only the valid strings, before configuration recovery acts, and so isolates what the input itself provides. At the two shorter bond lengths the hardware samples are well ahead: at \SI{1.12}{\angstrom} they lie 148 to \SI{197}{\mHa} above the DMRG energy, against 945 to \SI{957}{\mHa} for two control seeds, and at \SI{1.70}{\angstrom} 188 to \SI{272}{\mHa} against 307 and \SI{353}{\mHa}. At \SI{4.00}{\angstrom} the ranges overlap: 370 to \SI{590}{\mHa} for the hardware against 387 to \SI{729}{\mHa} for the five control seeds with a complete history. The difference lies in the correlations that the control removes. When a hardware shot has the correct particle numbers it is usually close to the reference: 258 of the 1,189 valid \texttt{ibm\_kingston} strings at \SI{1.12}{\angstrom} are the Hartree--Fock determinant or a single or double excitation of it, whereas the 450 valid strings of the first control seed contain two such determinants and not the reference itself.
+
+Near equilibrium the advantage does not survive configuration recovery. From the second iteration onwards the 99\,\% of shots with wrong particle numbers are rewritten according to the occupations of the current solution, and the control closes most of the gap within about four iterations, reaching 62 to \SI{72}{\mHa} against 50 to \SI{52}{\mHa} for the hardware, and the rest by the last iterations. After 12 iterations at \SI{1.12}{\angstrom} the two control seeds lie 22.0 and \SI{19.5}{\mHa} above DMRG, and the three processors 19.9 to \SI{23.2}{\mHa}. Five bootstrap replicates of the \texttt{ibm\_kingston} shots give $22.2\pm\SI{1.3}{\mHa}$ (mean and standard deviation; standard error \SI{0.6}{\mHa}), against \SI{23.2}{\mHa} for the original sample, so the statistical uncertainty of a single hardware result is about \SI{1.3}{\mHa}, comparable to the difference between processors and between hardware and control. Four sampler seeds applied to the same \texttt{ibm\_kingston} samples give 23.2, 23.2, 19.9 and \SI{23.5}{\mHa} (mean 22.4, standard deviation \SI{1.7}{\mHa}), so the scatter from the stochastic selection of batches alone is of the same size. The carry-over rule does not change this. Carrying every configuration with non-zero weight into the next iteration, instead of those above $10^{-4}$, enlarges the subspace several-fold, to about $8\times10^6$ determinants at iteration 12 for the hardware samples against $2.3\times10^6$, and moves the final energy by $+\SI{0.4}{\mHa}$ (23.6 against \SI{23.2}{\mHa}). The same change applied to the marginal-matched control (seed 2026) gives \SI{23.07}{\mHa} at iteration 11 against \SI{23.45}{\mHa} for the default rule, with $1.8\times10^7$ determinants against $2.7\times10^6$, so a subspace seven times larger lowers the energy by less than \SI{0.5}{\mHa}. Near equilibrium the error at this sampling budget therefore does not come from configurations discarded between iterations. The same holds at \SI{1.70}{\angstrom}, where the two control seeds end 31.6 and \SI{31.1}{\mHa} above DMRG and the processors 29.7 to \SI{34.0}{\mHa}, within \SI{3}{\mHa} of the controls on either side. Near equilibrium and at intermediate stretching, the final SQD energy therefore does not depend on whether the input came from the quantum processor or from uncorrelated random bits with the same marginals. The sampling budget matters for the size of the error, though not for this conclusion. One further \texttt{ibm\_kingston} job and one control seed were post-processed at \SI{1.12}{\angstrom} with 600 samples per batch, twice the budget of every other run and otherwise the same settings. The error against DMRG falls from 23.2 to \SI{10.7}{\mHa} for the hardware samples and from 22.0 to \SI{9.6}{\mHa} for the control, with final subspaces of 5.6 and $6.4\times10^6$ determinants. The two still agree within \SI{1.2}{\mHa}, about the bootstrap uncertainty, and neither is converged: the energy still falls by \SI{1.7}{\mHa} in the last iteration.
+
+At dissociation the processors separate. The six control seeds end 81.9 to \SI{89.9}{\mHa} above DMRG, a mean of $84.6\pm\SI{2.9}{\mHa}$ (standard deviation), and a 95\,\% prediction interval for a further control run is 76.6 to \SI{92.5}{\mHa}. Eleven hardware jobs were run at this geometry, six of them in December. The three \texttt{ibm\_fez} jobs end at 74.2, 74.9 and \SI{75.3}{\mHa}, 3.3 to 3.6 standard deviations below the control mean and all below the interval. The three \texttt{ibm\_marrakesh} jobs end at 75.4, 78.5 and \SI{83.1}{\mHa}: the first lies below the interval and the other two inside it, so this processor moved from low to control-like over eleven days. The five \texttt{ibm\_kingston} jobs end at 89.7, 92.2, 94.8, 96.1 and \SI{98.9}{\mHa}, all above the control mean and three of them above the interval; the highest, which used a fresh transpilation and fresh circuit parameters, is 5.0 standard deviations above it. Exact permutation tests of each processor against the six seeds give two-sided $p=0.012$ for \texttt{ibm\_fez}, $0.036$ for \texttt{ibm\_marrakesh} and $0.007$ for \texttt{ibm\_kingston}, uncorrected for three comparisons; with the Holm correction they become 0.024, 0.036 and 0.020, and with the Bonferroni correction 0.036, 0.11 and 0.020, so the \texttt{ibm\_marrakesh} difference survives only the less conservative correction. Subspace size does not explain the device differences. The \texttt{ibm\_kingston} jobs, with 1.4 to $1.8\times10^6$ determinants, lie below every control (1.9 to $2.5\times10^6$), but across the seventeen jobs and controls at this geometry the error is not related to the final dimension: within the controls the slope is $+1.9\pm6.2$\,mHa per $10^6$ determinants, and with the processor as a factor it is $-0.1\pm3.2$\,mHa per $10^6$, while the device effect remains ($F_{3,12}=25$, $p=2\times10^{-5}$; adjusted means at $2.0\times10^6$ determinants of 84.6, 74.8, 79.0 and \SI{94.3}{\mHa} for the control, \texttt{ibm\_fez}, \texttt{ibm\_marrakesh} and \texttt{ibm\_kingston}). The dimensions span only 1.4 to $2.5\times10^6$, so a dependence outside that range is not excluded. Two cautions apply. The jobs on one processor share a device, so the tests establish differences between these devices and the control rather than a general property of hardware sampling. And no run is converged at this geometry, where every energy still falls by 5 to \SI{9}{\mHa} per iteration at iteration 12, so the comparison holds for the fixed protocol of 12 iterations. The data thus show a device-dependent contribution of about \SI{10}{\mHa} at the stretched geometry, lower on \texttt{ibm\_fez}, lower and less stable on \texttt{ibm\_marrakesh} and higher on \texttt{ibm\_kingston}, about one eighth of the total SQD error there, and none at the shorter bond lengths.
+
+\begin{table}[t]
+\centering
+\caption{SQD error against DMRG (mHa) for the hardware samples and the marginal-matched random-bitstring control, at identical settings. Iteration 1 uses the valid input strings only; later iterations include configuration recovery. Dashes mark runs resumed from checkpoints whose early iterations were not stored. Control means are given with the standard deviation over seeds. Rows marked Dec. are repeat jobs of 3 December at \SI{4.00}{\angstrom}. The quoted standard deviations and intervals use unrounded energies; the rounded values printed here give a control standard deviation of \SI{2.83}{\mHa}.}
+\label{tab:control}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\SI{1.12}{\angstrom}} & \multicolumn{3}{c}{\SI{1.70}{\angstrom}} & \multicolumn{3}{c}{\SI{4.00}{\angstrom}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Input & it.\ 1 & it.\ 4 & it.\ 12 & it.\ 1 & it.\ 4 & it.\ 12 & it.\ 1 & it.\ 4 & it.\ 12 \\
+\midrule
+\texttt{ibm\_kingston} & 166.1 & 50.2 & 23.2 & 188.3 & 69.0 & 34.0 & 388.9 & 163.3 & 94.8 \\
+\quad 2nd job & & & & & & & --- & --- & 89.7 \\
+\quad 3rd job (Dec.) & & & & & & & 335.2 & 155.0 & 92.2 \\
+\quad 4th job (Dec.) & & & & & & & 463.9 & 158.6 & 96.1 \\
+\quad 5th job (Dec., new circuit) & & & & & & & 445.0 & 157.5 & 98.9 \\
+\quad bootstrap (5) & 144.6 & 47.5 & $22.2\pm1.3$ & & & & & & \\
+\texttt{ibm\_fez} & 147.7 & 49.7 & 19.9 & 202.1 & 73.7 & 29.7 & 370.3 & 150.1 & 74.2 \\
+\quad 2nd job & & & & & & & 589.6 & 163.7 & 74.9 \\
+\quad 3rd job (Dec.) & & & & & & & 471.5 & 158.9 & 75.3 \\
+\texttt{ibm\_marrakesh} & 196.8 & 52.2 & 22.8 & 271.7 & 79.1 & 33.1 & 475.0 & 153.6 & 75.4 \\
+\quad 2nd job (Dec.) & & & & & & & 446.2 & 152.4 & 78.5 \\
+\quad 3rd job (Dec.) & & & & & & & 362.4 & 155.7 & 83.1 \\
+\midrule
+Control, seed 2026 & 957.0 & 71.5 & 22.0 & 306.9 & 91.6 & 31.6 & 728.9 & 167.0 & 85.0 \\
+Control, seed 2027 & 945.3 & 62.1 & 19.5 & 353.0 & 95.1 & 31.1 & --- & --- & 89.9 \\
+Control, seed 2028 & & & & & & & 636.6 & 166.3 & 84.3 \\
+Control, seed 2029 & & & & & & & 387.2 & 157.6 & 83.7 \\
+Control, seed 2030 & & & & & & & 657.6 & 167.0 & 82.6 \\
+Control, seed 2031 & & & & & & & 644.7 & 159.7 & 82.0 \\
+\quad mean & & & $20.8\pm1.8$ & & & $31.3\pm0.3$ & & & $84.6\pm2.9$ \\
+\midrule
+SCI, same size & & & 5.1 & & & 8.3 & & & 4.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This result refines the analysis of Reinholdt \emph{et al.} \cite{Reinholdt2025} for hardware data. With one LUCJ layer, CCSD-derived parameters and no error mitigation, the hardware distribution is dominated by noise, and what survives of the circuit near equilibrium, the reference determinant and its low excitations, is information that any classical method supplies at no cost. At the stretched geometry the processors differ: \texttt{ibm\_fez} and, less stably, \texttt{ibm\_marrakesh} retain something more, and \texttt{ibm\_kingston} does worse than random input, by about \SI{10}{\mHa} either way (its subspaces are also smaller than any control's, but the error does not depend on subspace size across these runs), against a total error of 74 to \SI{99}{\mHa}. The SQD energies in this paper, and the dissociation energies derived from them, are therefore mainly properties of the SQD procedure with this sampling budget. \Cref{sec:sci} shows what a classical choice of the same number of determinants achieves.
+
+\subsection{Subspace convergence and processor spread}
+\Cref{fig:conv} follows the error through the configuration-recovery iterations. At \SI{1.12}{\angstrom} the three processors behave alike: the first iteration lies 128 to \SI{174}{\mHa} above the final value, the energy decreases monotonically, and the decrease per iteration falls to 1 to \SI{2.5}{\mHa} by iteration 12. The final energies are $-109.25534$, $-109.25867$ and $-109.25575$\,\si{\hartree} on \texttt{ibm\_kingston}, \texttt{ibm\_fez} and \texttt{ibm\_marrakesh}. Their full spread is \SI{3.3}{\mHa} (\SI{0.09}{\electronvolt}) and their standard deviation \SI{1.8}{\mHa}. The spread is comparable to the energy still being gained per iteration, which suggests that a large part of it is incomplete convergence rather than a systematic difference between devices.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_conv.pdf}
+\caption{SQD error against DMRG per configuration-recovery iteration at (a) \SI{1.12}{\angstrom} and (b) \SI{4.00}{\angstrom}, for the hardware samples from three Heron processors (dashed: repeat \texttt{ibm\_fez} job) and for the marginal-matched random-bitstring control processed identically (dotted, one line per seed with a complete history). The control starts far behind, closes most of the gap within about four iterations and ends among the hardware traces at \SI{1.12}{\angstrom}. The dash-dotted line is classical SCI in a subspace of the size of the final \texttt{ibm\_kingston} subspace.}
+\label{fig:conv}
+\end{figure}
+
+The stretched geometry behaves differently. At \SI{4.00}{\angstrom} the decrease per iteration stays between 5 and \SI{14}{\mHa} from iteration 3 onwards and is still \SI{6.1}{\mHa} at iteration 12. The subspace also grows more slowly, reaching $1.8\times10^6$ determinants compared with $2.3\times10^6$ at \SI{1.12}{\angstrom}. At dissociation the ground state is spread over many determinants of comparable weight, so a fixed sampling budget captures a smaller share of it.
+
+Repeats at \SI{4.00}{\angstrom} show a much larger spread at this geometry. After 12 iterations the \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} samples give $-108.88148$ and $-108.88036$\,\si{\hartree}, 74 and \SI{75}{\mHa} above DMRG, against $-108.86087$\,\si{\hartree} and \SI{95}{\mHa} for \texttt{ibm\_kingston}. Repeat jobs on one processor scatter by about as much as the control seeds, except on \texttt{ibm\_fez}. A second \texttt{ibm\_kingston} job in November gave $-108.86605$\,\si{\hartree}, \SI{5.2}{\mHa} below the first, and the three December jobs on that processor gave 92.2, 96.1 and \SI{98.9}{\mHa} above DMRG (the last with a fresh circuit), so the five lie within \SI{9.2}{\mHa}. Three \texttt{ibm\_fez} jobs over twelve days agree within \SI{1.1}{\mHa}, although the first iteration of the second started \SI{219}{\mHa} higher. Three \texttt{ibm\_marrakesh} jobs span \SI{7.7}{\mHa}, rising from 75.4 to \SI{83.1}{\mHa}. The \SI{19.5}{\mHa} between the mean results of \texttt{ibm\_fez} and \texttt{ibm\_kingston} is about twice the largest spread within one processor, so it is a property of the device rather than run-to-run scatter of the procedure, but not a fixed one: it changed on \texttt{ibm\_marrakesh} between jobs. At \SI{1.70}{\angstrom} the order is the same and the spread smaller: 29.7, 33.1 and \SI{34.0}{\mHa} above DMRG for \texttt{ibm\_fez}, \texttt{ibm\_marrakesh} and \texttt{ibm\_kingston}. Several of the \SI{4.00}{\angstrom} runs were interrupted by the time budget after nine or ten iterations and resumed from a checkpoint that stores the orbital occupations, the carried configurations and the state of the random-number generator, so that a resumed run continues as an uninterrupted one would. The first \texttt{ibm\_fez} job at \SI{4.00}{\angstrom} shows a small drop in subspace dimension (1.29 to $1.25\times10^6$) at the iteration where it was resumed. The processor spread changes $\Dz$ by about \SI{0.5}{\electronvolt}.
+
+\subsection{Dissociation energy from hardware}
+\label{sec:d0}
+\Cref{tab:d0} compares the spectroscopic constants. The hardware curve places the minimum at $r_e=\SI{1.116}{\angstrom}$, between CASSCF and NEVPT2 in the same basis. Its well depth, $\De=\SI{10.73}{\electronvolt}$, exceeds the exact value in the same space, \SI{8.79}{\electronvolt} from the DMRG curve, by \SI{1.94}{\electronvolt}, and the NEVPT2 value of \SI{8.86}{\electronvolt} by \SI{1.87}{\electronvolt}. NEVPT2 is within \SI{0.07}{\electronvolt} of the exact well depth, so it is a good stand-in for the exact answer in this basis. The harmonic frequency from the same quartic fit, \SI{2344}{\per\centi\metre}, is within \SI{12}{\per\centi\metre} of the DMRG value, which follows from the nearly constant SQD error near equilibrium. It is nevertheless not robust: fitting six points instead of seven, or a quadratic or cubic instead of a quartic, moves it between 2205 and \SI{2477}{\per\centi\metre}, because the seven-point window reaches \SI{1.70}{\angstrom}, where the error is \SI{10}{\mHa} larger. The zero-point energy is therefore fixed at the experimental value of \SI{0.146}{\electronvolt}, which gives $\Dz=\SI{10.59}{\electronvolt}$. The repeats on \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} do not cover enough geometries for a fit; taking $E_{\min}$ from $E(\SI{1.12}{\angstrom})$ with the \SI{0.07}{\mHa} offset found on the full \texttt{ibm\_kingston} curve, they give $\Dz=10.12$ and \SI{10.13}{\electronvolt} for the two \texttt{ibm\_fez} jobs and \SI{10.07}{\electronvolt} for \texttt{ibm\_marrakesh}, and the second \texttt{ibm\_kingston} job with the first job's equilibrium energy gives \SI{10.45}{\electronvolt}. All values lie 1.4 to \SI{1.95}{\electronvolt} above the exact value in the same space. Replacing the hardware energies by the random-control energies, with the mean of the two seeds at \SI{1.12}{\angstrom} and each of the six seeds at \SI{4.00}{\angstrom}, gives 10.30 to \SI{10.52}{\electronvolt} (mean \SI{10.37}{\electronvolt}), inside the hardware range.
+
+The double-zeta values can be placed on the experimental scale with an additive basis-set correction, $\Delta_{\mathrm{TZ}}=\Dz(\text{NEVPT2/TZ})-\Dz(\text{NEVPT2/DZ})=\SI{0.67}{\electronvolt}$, which assumes that the increment from double to triple zeta is transferable between methods. \Cref{tab:composite} lists the result. The corrected exact value, \SI{9.31}{\electronvolt}, still lies \SI{0.45}{\electronvolt} below experiment; the remainder is expected to come mainly from core correlation, which the frozen-core space omits, and from the residual incompleteness of the triple-zeta basis. The corrected SQD values lie 0.98 to \SI{1.50}{\electronvolt} above experiment, and the corrected SCI value, \SI{9.30}{\electronvolt}, shares the residual error of the exact calculation. Without the correction the hardware values appear closer to experiment, 0.31 to \SI{0.83}{\electronvolt}, only because the basis-set error of about \SI{-1.1}{\electronvolt} offsets the SQD error, which has the opposite sign. A direct comparison of double-zeta SQD values with experiment therefore understates the SQD error by \SI{0.67}{\electronvolt}.
+
+
+\begin{table}[t]
+\centering
+\caption{Spectroscopic constants of \Nt. SQD uses the 12-iteration \texttt{ibm\_kingston} curve.}
+\label{tab:d0}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $r_e$ (\si{\angstrom}) & $\omega_e$ (\si{\per\centi\metre}) & $\De$ (eV) & $\Dz$ (eV) \\
+\midrule
+CASSCF/DZ & 1.116 & 2351 & 8.89 & 8.74 \\
+NEVPT2/DZ & 1.120 & 2328 & 8.86 & 8.72 \\
+CCSD(T)/DZ & 1.118 & 2345 & 8.72 & 8.57 \\
+NEVPT2/TZ & 1.103 & 2345 & 9.53 & 9.39 \\
+DMRG/DZ, (10e,26o) & 1.120 & 2356 & 8.79 & 8.64 \\
+SCI/DZ, matched$^{c}$ & 1.119 & 2364 & 8.78 & 8.63 \\
+SQD/DZ, \texttt{ibm\_kingston} & 1.116 & (2344)$^{a}$ & 10.73 & 10.59 \\
+SQD/DZ, \texttt{ibm\_fez}$^{b}$ & --- & --- & 10.26 & 10.12 \\
+SQD/DZ, \texttt{ibm\_marrakesh}$^{b}$ & --- & --- & 10.21 & 10.07 \\
+Experiment \cite{HuberHerzberg1979} & 1.098 & 2359 & 9.91 & 9.76 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^{a}$Sensitive to the fitting window (2205 to \SI{2477}{\per\centi\metre}); not used for the zero-point energy. $^{b}$From 1.12 and \SI{4.00}{\angstrom} only; the repeat \texttt{ibm\_fez} job gives $\Dz=\SI{10.13}{\electronvolt}$. $^{c}$SCI in a subspace of the \texttt{ibm\_kingston} SQD size at each geometry, without spin constraint as in SQD; with a singlet constraint at \SI{4.00}{\angstrom}, $\Dz=\SI{9.05}{\electronvolt}$ (\cref{sec:sci}).
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Dissociation energies with the additive basis-set correction $\Delta_{\mathrm{TZ}}=\SI{0.67}{\electronvolt}$ and their error against experiment (\SI{9.76}{\electronvolt}). All values in eV.}
+\label{tab:composite}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & DZ & DZ $+\,\Delta_{\mathrm{TZ}}$ & Error \\
+\midrule
+DMRG, (10e,26o) & 8.64 & 9.31 & $-0.45$ \\
+SQD, kingston & 10.59 & 11.26 & $+1.50$ \\
+SQD, kingston, 2nd job & 10.45 & 11.12 & $+1.36$ \\
+SQD, fez (2 jobs) & 10.12/10.13 & 10.79/10.80 & $+1.03$/$+1.04$ \\
+SQD, marrakesh & 10.07 & 10.74 & $+0.98$ \\
+Control (6 seeds) & 10.30--10.52 & 10.97--11.19 & $+1.21$--$1.43$ \\
+SCI, same size & 8.63 & 9.30 & $-0.46$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The direction of the bias follows from the convergence data. Because SQD is variational, any energy still missing at a given geometry raises the computed energy there. The well depth is the difference $E(\SI{4.00}{\angstrom})-E_{\min}$, so energy missing at the stretched geometry increases $\De$ and energy missing near equilibrium decreases it. The convergence rates in \cref{fig:conv} show that the stretched geometry is much further from convergence, so the net effect is an overestimate. Each millihartree missing at \SI{4.00}{\angstrom} adds \SI{0.027}{\electronvolt} to $\Dz$. The DMRG reference makes the decomposition exact: the \SI{94.8}{\mHa} missing at \SI{4.00}{\angstrom} raises $\De$ by \SI{2.58}{\electronvolt}, the \SI{23.2}{\mHa} missing near the minimum lowers it by \SI{0.63}{\electronvolt}, and the difference, \SI{1.94}{\electronvolt}, is the whole SQD error in the well depth.
+
+\subsection{Classical selected CI at the same subspace size}
+\label{sec:sci}
+\Cref{tab:sci} and \cref{fig:pes} compare SQD with classical SCI in a subspace of the same form and size at every geometry. SCI lies 4.6 to \SI{5.6}{\mHa} above DMRG from 0.98 to \SI{1.24}{\angstrom}, \SI{8.3}{\mHa} at \SI{1.70}{\angstrom} and \SI{4.7}{\mHa} at \SI{4.00}{\angstrom}, against 21 to 24, 34 and \SI{95}{\mHa} for SQD on \texttt{ibm\_kingston}. Matched instead to the \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} subspaces and to those of the first three control seeds, which are up to a third larger, SCI moves by less than \SI{1}{\mHa} (4.7 to \SI{4.9}{\mHa} at \SI{1.12}{\angstrom}, 4.1 to \SI{4.9}{\mHa} at \SI{4.00}{\angstrom}, 7.9 to \SI{8.3}{\mHa} at \SI{1.70}{\angstrom}), so the comparison does not depend on which SQD run defines the size. At equal size, the classical choice of determinants is therefore 16 to \SI{19}{\mHa} better than SQD near equilibrium and 69 to \SI{90}{\mHa} better at dissociation, for every processor and every control seed, with SCI taken at the nearest matched size for the seeds added later. During its growth stages SCI already matches the best SQD result at \SI{1.12}{\angstrom}, about \SI{20}{\mHa}, with $2.1\times10^5$ determinants, one eleventh of the SQD subspace.
+
+\begin{table}[t]
+\centering
+\caption{Error against DMRG (mHa) of classical selected CI (SCI) in a subspace of the same size as the \texttt{ibm\_kingston} SQD run at each geometry, and of SQD. Dimension in $10^6$ determinants.}
+\label{tab:sci}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$r$ (\si{\angstrom}) & Dim. & SQD & SCI & SCI $\langle S^2\rangle$ & SQD $-$ SCI \\
+\midrule
+0.98 & 2.09 & 22.9 & 4.6 & 0.001 & 18.3 \\
+1.04 & 2.15 & 21.3 & 4.9 & 0.002 & 16.5 \\
+1.08 & 2.14 & 23.2 & 4.9 & 0.002 & 18.3 \\
+1.12 & 2.26 & 23.2 & 5.1 & 0.002 & 18.1 \\
+1.16 & 2.44 & 24.1 & 5.4 & 0.002 & 18.7 \\
+1.24 & 2.51 & 22.4 & 5.6 & 0.002 & 16.7 \\
+1.70 & 2.78 & 34.0 & 8.3 & 0.008 & 25.7 \\
+4.00 & 1.84 & 94.8 & 4.7 & 3.00 & 90.2 \\
+4.00, singlet & 1.84 & & 20.1 & 0.004 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the SCI error is nearly the same at both ends of the bond, it cancels in the well depth. The SCI curve, fitted exactly as the SQD and DMRG curves, gives $r_e=\SI{1.119}{\angstrom}$, $\omega_e=\SI{2364}{\per\centi\metre}$ and $\Dz=\SI{8.63}{\electronvolt}$, \SI{0.013}{\electronvolt} below the exact value in the same space (\cref{tab:d0}), roughly an order of magnitude inside the engineering tolerance of \cref{sec:sens}. This agreement is, however, smaller than the uncertainty of the reference itself: the DMRG extrapolation is uncertain by 0.4 to \SI{1.6}{\mHa} per geometry, up to about \SI{0.04}{\electronvolt} in $\Dz$, so the result is best read as agreement within the reference uncertainty. SQD misses the same quantity by 1.4 to \SI{1.95}{\electronvolt}. The SCI calculation for one geometry took 21 to \SI{52}{\minute} on four CPU cores, against 2.3 to \SI{15}{\hour} on the same cores for the SQD post-processing, in addition to the quantum processor time.
+
+One qualification concerns spin. At \SI{4.00}{\angstrom} the singlet, triplet, quintet and septet states that correlate with two $^4S$ nitrogen atoms are nearly degenerate, and the unconstrained SCI solution is a mixture of them, $\langle S^2\rangle\approx3$. Its energy remains a variational upper bound to the lowest eigenvalue with $M_S=0$, which in this nearly degenerate manifold is expected to lie close to the singlet DMRG energy, so the unconstrained value is a valid estimate of the dissociation limit, and it is the like-for-like comparison with SQD, which also imposes no spin constraint. Forcing a pure singlet raises the SCI energy at \SI{4.00}{\angstrom} to \SI{20.1}{\mHa} above DMRG at the same subspace size, presumably because a spin-adapted state of six open-shell electrons needs more determinants, and with that endpoint $\Dz=\SI{9.05}{\electronvolt}$, \SI{0.41}{\electronvolt} above the exact value. Even under this stricter condition the classical subspace is about five times more accurate than SQD. It does not, however, meet the tolerance: \SI{0.41}{\electronvolt} is nearly four times the \SI{0.11}{\electronvolt} target. SCI at this subspace size therefore meets the target only for the spin-mixed dissociation limit, and a spin-adapted selector, or a larger subspace, would be needed for a pure-singlet endpoint.
+
+\subsection{Propagation to the shock layer}
+\Cref{tab:prop} and \cref{fig:shock} carry the hardware $\Dz$ through the flow model. Relative to the reference with the experimental value, the \texttt{ibm\_kingston} result, $\Dz=\SI{10.59}{\electronvolt}$, raises the equilibrium shock-layer temperature by \SI{399}{\kelvin}, shortens the relaxation zone from 5.45 to \SI{4.33}{\milli\metre}, reduces the atomic nitrogen fraction at equilibrium from 0.375 to 0.332, and increases the non-catalytic heat flux by 6.7\,\%. The catalytic heat flux changes by only 0.4\,\%. The NEVPT2/DZ result, whose error has the opposite sign and a similar magnitude, produces shifts of comparable size in the other direction. The NEVPT2/TZ result is the only one in the table whose temperature and heating shifts fall below 3\,\%. The lower hardware values from \texttt{ibm\_fez} and \texttt{ibm\_marrakesh}, 10.07 to \SI{10.13}{\electronvolt}, give smaller but still unacceptable shifts: equilibrium temperature rises by 2.4 to 2.8\,\%, non-catalytic heating by 2.5 to 2.9\,\%, and the relaxation length falls by 9 to 10\,\%. The SCI value differs from the exact same-basis value by \SI{0.013}{\electronvolt}, which by \cref{tab:sens} moves equilibrium temperature and non-catalytic heating by about 0.1\,\%.
+
+These shifts are referred to the experimental $\Dz$ and therefore include the double-zeta basis error of about $-1.1$\,eV, which has the opposite sign to the SQD error and partly cancels it; the $-7.9$ and $-8.3$\,\% of NEVPT2/DZ are mostly basis error. \Cref{tab:propref} refers the same calculations to the exact value in the same basis, $\Dz=\SI{8.64}{\electronvolt}$, which isolates the error of the method, and to experiment after the composite correction of \cref{tab:composite}. In the same basis the SQD errors correspond to shifts of 12 to 16\,\% in equilibrium temperature and 13 to 17\,\% in non-catalytic heating, and a spin-adapted SCI value to 3.4 and 3.6\,\%. Every hardware value exceeds the tolerance by more than an order of magnitude on either reference.
+
+\begin{table}[t]
+\centering
+\caption{Shift of equilibrium temperature $T_{\mathrm{eq}}$ and non-catalytic heat flux $q_{\mathrm{nc}}$ (\%) for each $\Dz$, referred to the exact value in the same basis (8.64\,eV), and, for the SQD values after the composite correction of \cref{tab:composite}, to experiment (9.754\,eV). Full flow-model solutions at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}.}
+\label{tab:propref}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & $\Dz$ (eV) & \multicolumn{2}{c}{vs exact, same basis} & $\Dz$ + $\Delta_{\mathrm{TZ}}$ (eV) & \multicolumn{2}{c}{vs experiment} \\
+\cmidrule(lr){3-4}\cmidrule(l){6-7}
+ & & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ & & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ \\
+\midrule
+SCI, unconstrained spin & 8.63 & $-0.1$ & $-0.1$ & 9.30 & & \\
+SCI, singlet & 9.05 & $+3.4$ & $+3.6$ & & & \\
+SQD, \texttt{ibm\_kingston} & 10.59 & $+16.3$ & $+17.2$ & 11.26 & $+11.5$ & $+12.2$ \\
+SQD, \texttt{ibm\_fez} & 10.12 & $+12.4$ & $+13.0$ & 10.79 & $+7.9$ & $+8.4$ \\
+SQD, \texttt{ibm\_marrakesh} & 10.07 & $+12.0$ & $+12.6$ & 10.74 & $+7.5$ & $+8.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Flow predictions for four values of $\Dz(\Nt)$ and change relative to the experimental-$\Dz$ reference. The double-zeta values include a basis-set error of about $-1.1$\,eV, which partly offsets the SQD error (see text).}
+\label{tab:prop}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Exp. & NEVPT2 & NEVPT2 & SQD \\
+ & & DZ & TZ & kingston \\
+\midrule
+$\Dz$ (eV) & 9.754 & 8.72 & 9.39 & 10.59 \\
+$T_{\mathrm{eq}}$ (K) & 6269 & 5772 & 6094 & 6668 \\
+ & & ($-7.9$\,\%) & ($-2.8$\,\%) & ($+6.4$\,\%) \\
+Peak $\Tv$ (K) & 12170 & 12294 & 12212 & 12077 \\
+$L_{\mathrm{relax}}$ (mm) & 5.45 & 8.04 & 6.16 & 4.33 \\
+$Y_{\mathrm{N}}$, equilibrium & 0.375 & 0.439 & 0.396 & 0.332 \\
+$q_w$ cat.\ (\si{\watt\per\square\centi\metre}) & 113.6 & 112.9 & 113.4 & 114.0 \\
+$q_w$ non-cat.\ (\si{\watt\per\square\centi\metre}) & 33.9 & 31.1 & 32.9 & 36.2 \\
+ & & ($-8.3$\,\%) & ($-2.9$\,\%) & ($+6.7$\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/fig_shock.pdf}
+\caption{Translational (solid) and vibrational (dashed) temperature behind the shock with the experimental $\Dz$ and with the largest hardware SQD value, \SI{10.59}{\electronvolt} from \texttt{ibm\_kingston}. The larger $\Dz$ leaves less energy in dissociation and a hotter relaxed gas.}
+\label{fig:shock}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Distance from the engineering target}
+The tolerances in \cref{tab:sens,tab:scope,tab:robust} place the useful target for $\Dz(\Nt)$ at \SI{0.11}{\electronvolt}, or \SI{4}{\mHa}, for equilibrium temperature and non-catalytic heating, at every speed from 5 to \SI{9}{\kilo\metre\per\second}, at altitudes from 50 to \SI{70}{\kilo\metre} and under every dissociated-flow model variation tested; the relaxation length is limited by kinetic uncertainty rather than by $\Dz$. The hardware results miss the exact same-basis value by 1.4 to \SI{1.95}{\electronvolt}, one to two orders of magnitude above the target, and the \SI{0.5}{\electronvolt} spread between processors is itself five times the target. Classical SCI with the same number of determinants misses it by \SI{0.013}{\electronvolt}, within the uncertainty of the reference, when the dissociation limit is spin-mixed, and by \SI{0.41}{\electronvolt} when a singlet is enforced. Within the basis set, the target is therefore met by a classical method at a fraction of the cost of the quantum calculation for the spin-mixed endpoint, and missed by SQD by more than a factor of ten.
+
+Two separate gaps must be closed. The first is the basis set. The exact calculation in cc-pVDZ gives $\Dz=\SI{8.64}{\electronvolt}$, \SI{1.12}{\electronvolt} below experiment, so even a perfect calculation in this space would miss the target by an order of magnitude; with NEVPT2 the triple-zeta basis still leaves \SI{0.36}{\electronvolt}. After the composite correction of \cref{tab:composite} the remaining error against experiment is about \SI{-0.45}{\electronvolt} for both the exact and the SCI calculation and $+0.98$ to \SI{+1.50}{\electronvolt} for SQD. A calculation that is to be useful for engineering must therefore reach at least triple-zeta quality, which roughly doubles the number of orbitals and qubits, or must be combined with a classical basis-set correction, and must treat core correlation. The second gap is convergence within the chosen space, which SCI closes and SQD does not.
+
+\subsection{What the quantum processor contributes}
+The two baselines answer the question raised by Reinholdt \emph{et al.} \cite{Reinholdt2025} for this system and these settings. Against random input with the same marginals, the measured samples shorten the first iterations, leave no trace in the converged energies near equilibrium, where the bootstrap uncertainty of about \SI{1.3}{\mHa} leaves every difference within two standard deviations, and at dissociation lower the energy by about \SI{10}{\mHa} on \texttt{ibm\_fez}, reproducibly over three jobs, and by about \SI{6}{\mHa} on average on \texttt{ibm\_marrakesh}, where it changed between jobs, while all five \texttt{ibm\_kingston} jobs lie above the control mean, by about \SI{10}{\mHa} on average. Against a classical choice of the same number of determinants, every \texttt{ibm\_kingston} SQD run of \cref{tab:sci} is 16 to \SI{90}{\mHa} worse. Each hardware job was post-processed with a single sampler seed. Four seeds on one \texttt{ibm\_kingston} job at \SI{1.12}{\angstrom} give a standard deviation of \SI{1.7}{\mHa}, but the scatter was not measured separately for the hardware at the stretched geometry, where the control seeds scatter by \SI{2.9}{\mHa}; the repeat jobs on all three processors only partly address this. The hardware therefore carries some information beyond its one-body marginals at the stretched geometry, but far less than the classical selector extracts from the Hamiltonian at no quantum cost. This confirms on hardware data, in a 52-qubit space and at matched subspace size, the observations of Vaquero-Sabater \emph{et al.} \cite{VaqueroSabater2026} and van Rossum \emph{et al.} \cite{vanRossum2026} that configuration recovery from uninformed input can build most of the subspace, and the finding of Reinholdt \emph{et al.} \cite{Reinholdt2025} and of the review by Bonilla Vargas \cite{BonillaVargas2026} that classical selectors produce more compact expansions.
+
+A hardware SQD calculation could show a useful contribution only under two conditions. The circuit must produce a distribution that, after noise, carries correlations well beyond the reference and its low excitations, which calls for optimized or deeper circuits and error suppression rather than a single CCSD-initialized layer. And the result must beat both baselines used here at the same subspace size, the random control and classical SCI. The second baseline is the demanding one: SCI already sits within \SI{5}{\mHa} of the exact energy, so an SQD calculation that only matches the random control, or even improves on it by the \SI{10}{\mHa} seen here, remains far from useful.
+
+\subsection{Why the stretched geometry limits SQD}
+The analysis above shows that the $\Dz$ error is dominated by the geometry where the wavefunction is most strongly correlated. This is precisely the regime that motivates quantum computation for bond breaking, and it is also where a sampling-based method faces the most difficulty, because the number of determinants with significant weight grows rapidly as the bond stretches. Three measures would address this directly: more samples per batch at stretched geometries, more configuration-recovery iterations, and circuits whose amplitudes are optimized rather than taken from CCSD, which is a poor reference at dissociation. Because the error of a dissociation energy depends on the imbalance between the two ends of the curve, a balanced sampling budget, chosen so that both ends reach the same per-iteration convergence, is likely to matter more than the absolute accuracy at either end.
+
+\subsection{Limitations}
+\label{sec:limits}
+Several limitations remain. The $\Dz$ values from \texttt{ibm\_fez} and \texttt{ibm\_marrakesh} rest on two geometries and borrow the equilibrium offset of the full \texttt{ibm\_kingston} curve. The control was run with six seeds at dissociation and two at each shorter bond length, and the bootstrap with five replicates, so the spreads at the shorter bond lengths are known only roughly. The device effect at dissociation rests on eleven jobs on three processors over twelve days, and it was not stable on \texttt{ibm\_marrakesh}; more processors and dates would be needed to tell whether it follows from calibration differences between devices or from a property of their noise. No 12-iteration run is fully converged at \SI{4.00}{\angstrom}, where the energy still falls by about 5 to \SI{9}{\mHa} per iteration; more iterations would lower all SQD energies there, but cannot remove the 70 to \SI{90}{\mHa} gap to SCI at the same subspace size. The SCI baseline uses one selection heuristic without a perturbative correction; stronger classical baselines exist, so the comparison understates the classical lead rather than overstating it. The circuits use a single CCSD-initialized LUCJ layer without error mitigation, and the CCSD energy is \SI{416}{\mHa} to \SI{456}{\mHa} above DMRG at \SI{4.00}{\angstrom}, depending on where the unconverged iteration stopped, so the conclusions about the hardware contribution apply to this configuration and sampling budget, and not to SQD in general. The budget matters: doubling the samples per batch at \SI{1.12}{\angstrom} halves the SQD error, and the SCI baseline was therefore recomputed at the larger subspace sizes. At the three hardware sizes of $5.6\times10^6$ determinants SCI is \SI{2.9}{\mHa} above DMRG, and at the control sizes of $6.4\times10^6$ it is \SI{2.8}{\mHa}, against \SI{10.7}{\mHa} and \SI{9.6}{\mHa} for SQD, so the classical lead at this budget is about a factor of four. Only one geometry and one hardware job were run at the larger budget.
+
+Ionization is neglected; Cantera places its effect on the equilibrium temperature at 1.1\,\% at \SI{9}{\kilo\metre\per\second} and below 0.1\,\% up to \SI{8}{\kilo\metre\per\second}, and the tolerance at \SI{9}{\kilo\metre\per\second} was not recomputed with it. The edge state is an equilibrium state, so the insensitivity of temperature and heating to kinetic data is a consequence of that assumption (\cref{sec:methods}) and not an independent result.
+
+The flow model is a zero-dimensional relaxation behind a normal shock with Fay--Riddell heating, not a full shock-layer solution. Its main simplifications were tested in \cref{tab:robust} and none changes the tolerance on equilibrium temperature or non-catalytic heating by more than \SI{0.01}{\electronvolt}; they do change the relaxation length, which is not used to set the target. Radiative heating was not computed. The Tauber--Sutton correlation \cite{TauberSutton1991} gives no radiative contribution below \SI{9}{\kilo\metre\per\second} for a \SI{1}{\metre} nose and 0.6 to 3.9\,\% of the convective value at \SI{9}{\kilo\metre\per\second} between 70 and \SI{50}{\kilo\metre}. Because radiation rises steeply with shock-layer temperature it may be more sensitive to $\Dz$ than convection, but at these speeds it would change the combined tolerance appreciably only if its sensitivity exceeded the convective value by an order of magnitude; the tolerance should be re-derived for faster entries, where radiation dominates.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+A pipeline from a potential energy curve to post-shock nonequilibrium flow and stagnation heating has been used to express the accuracy required of quantum-chemistry calculations of $\Dz(\Nt)$ in engineering terms and to judge a quantum calculation against its classical alternative. Holding shock-layer temperature and non-catalytic heating within 1\,\% requires $\Dz$ to within \SI{0.11}{\electronvolt}, a tolerance that holds from 5 to \SI{9}{\kilo\metre\per\second} and under every dissociated-flow model variation tested, whereas catalytic-wall heating is nearly independent of $\Dz$ and the relaxation length is limited by kinetic data. SQD in a 52-qubit active space on three IBM Heron processors, using \SI{655}{\second} of quantum processor time, yields $\Dz$ between 10.07 and \SI{10.59}{\electronvolt}, 1.4 to \SI{1.95}{\electronvolt} above the exact value in the same space. Against the experimental value this shifts equilibrium shock-layer temperature by 2.4 to 6.4\,\% and non-catalytic heating by 2.5 to 6.7\,\%, figures reduced by the opposite-signed basis error; against the exact same-basis value the shifts are 12 to 16\,\% in temperature and 13 to 17\,\% in heating. A DMRG reference traces the error to the dissociation limit. A random control with up to six seeds shows that the hardware samples make no difference near equilibrium or at intermediate stretching, and a device-dependent difference of about \SI{10}{\mHa} at dissociation, lower on \texttt{ibm\_fez}, lower and less stable on \texttt{ibm\_marrakesh} and higher on \texttt{ibm\_kingston}, and classical selected CI with the same number of determinants reaches $\Dz$ within \SI{0.013}{\electronvolt} of the exact value, inside the tolerance and the uncertainty of the reference, in under an hour of CPU time per geometry, provided the spin-mixed dissociation limit is accepted; with a pure singlet it misses by \SI{0.41}{\electronvolt}. For this circuit and budget, the error of the hardware result therefore belongs mainly to the SQD procedure and its sampling budget. A limitation is that the conclusions hold for one shallow, unmitigated circuit layer and a double-zeta basis. The results give quantum chemistry for hypersonics a concrete target and a concrete classical yardstick: a quantum calculation becomes useful here only when it beats selected CI of equal size, in a basis of at least triple-zeta quality, along the whole bond-breaking coordinate.
+
+\section*{Data Availability}
+The bitstrings, active-space Hamiltonians, SQD iteration logs, selected-CI results and analysis code are archived in the Kaggle dataset \texttt{shaunpraneethraj/qaero-sqd}. IBM Quantum job identifiers for every hardware run are listed in \cref{tab:jobs}. The December jobs and the checkpoint used to resume one of them are in later versions of the same dataset.
+
+\section*{Acknowledgments}
+The author acknowledges the use of IBM Quantum services under the Open Plan. The views expressed are those of the author and do not reflect the official policy or position of IBM or the IBM Quantum team. Classical post-processing was performed on Kaggle cloud notebooks. Anthropic's Claude, a generative artificial intelligence model, was used to assist with writing the analysis and plotting code and with drafting and editing the manuscript text. The author reviewed and verified all code, results and text, and takes full responsibility for the content of this paper.
+
+\bibliography{references}
+
+\appendix
+\section*{Appendix: Hardware Jobs}
+\begin{table}[h]
+\centering
+\caption{IBM Quantum jobs. All jobs used 100,000 shots and LUCJ with one layer. The six jobs of 3 December resubmit the November circuits unchanged, except the first of them, which was transpiled again; its two-qubit depth was not recorded.}
+\label{tab:jobs}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Backend & Job ID & $r$ (\si{\angstrom}) & 2q gates & 2q depth & QPU (s) \\
+\midrule
+kingston & \texttt{dc0ichls2omc7389bm4g} & 0.98 & 1652 & 104 & 30 \\
+kingston & \texttt{dc0icidhdvas73bji9qg} & 1.04 & 1636 & 104 & 30 \\
+kingston & \texttt{dc0iciqnj2vs73de2it0} & 1.08 & 1612 & 104 & 30 \\
+kingston & \texttt{dc0iboinj2vs73de2hl0} & 1.12 & 1636 & 104 & 30 \\
+kingston & \texttt{dc0icjuq4uuc73a2lkd0} & 1.16 & 1636 & 104 & 30 \\
+kingston & \texttt{dc0icl2nj2vs73de2j30} & 1.24 & 1604 & 104 & 30 \\
+kingston & \texttt{dc0icmlhdvas73bjia30} & 1.70 & 1624 & 104 & 30 \\
+kingston & \texttt{dc0ictdhdvas73bjiafg} & 4.00 & 1704 & 104 & 30 \\
+fez & \texttt{dc140minj2vs73des3s0} & 1.12 & 1632 & 104 & 29 \\
+fez & \texttt{dc1416lhdvas73bkbrs0} & 4.00 & 1708 & 100 & 29 \\
+marrakesh & \texttt{dc1421anj2vs73des5vg} & 1.12 & 1616 & 104 & 30 \\
+marrakesh & \texttt{dc142d5hdvas73bkbubg} & 4.00 & 1708 & 100 & 30 \\
+kingston & \texttt{dc1vap6q4uuc73a4g7h0} & 4.00 & 1704 & 104 & 30 \\
+fez & \texttt{dc44k8mq4uuc73a83p80} & 1.70 & 1624 & 104 & 29 \\
+marrakesh & \texttt{dc44kd2nj2vs73djdvqg} & 1.70 & 1624 & 104 & 30 \\
+fez & \texttt{dc4n636q4uuc73a94nf0} & 4.00 & 1704 & 104 & 29 \\
+kingston & \texttt{dc8n33viuias73admkcg} & 4.00 & 1698 & --- & 30 \\
+kingston & \texttt{dc8nb97iuias73admufg} & 4.00 & 1704 & 104 & 30 \\
+kingston & \texttt{dc8nj2s4hfqc73circj0} & 4.00 & 1704 & 104 & 30 \\
+marrakesh & \texttt{dc8nhdeuqakc73dqn6j0} & 4.00 & 1708 & 100 & 30 \\
+marrakesh & \texttt{dc8nksniuias73adn9v0} & 4.00 & 1708 & 100 & 30 \\
+fez & \texttt{dc8npj7iuias73adng5g} & 4.00 & 1708 & 100 & 29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

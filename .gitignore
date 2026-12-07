@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.tmp
+# large run data and archives: deposit on Zenodo, not in git
+results/sqd_*/
+*.zip
+*.npy
+*.npz
+.env

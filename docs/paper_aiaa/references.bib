@@ -1,0 +1,413 @@
+% ------------------------------------------------------------------
+% Related work for paper 1 (qaero-baseline), added 2026-11-23.
+% The annote field records what each paper constitutes relative to
+% this work; standard bibliography styles do not print it.
+% ------------------------------------------------------------------
+
+@article{RobledoMoreno2025,
+  author  = {Robledo-Moreno, Javier and Motta, Mario and Haas, Holger and Javadi-Abhari, Ali and Jurcevic, Petar and Kirby, William and Martiel, Simon and Sharma, Kunal and Sharma, Sandeep and Shirakawa, Tomonori and Sitdikov, Iskandar and Sun, Rong-Yang and Sung, Kevin J. and Takita, Maika and Tran, Minh C. and Yunoki, Seiji and Mezzacapo, Antonio},
+  title   = {Chemistry beyond the scale of exact diagonalization on a quantum-centric supercomputer},
+  journal = {Science Advances},
+  volume  = {11},
+  pages   = {eadu9991},
+  year    = {2025},
+  doi     = {10.1126/sciadv.adu9991},
+  annote  = {Method source for the hardware stage. SQD with LUCJ circuits on IBM Heron for N2 dissociation in cc-pVDZ, the same system and active space used here. This work's contribution is downstream: propagating the PES into post-shock kinetics and heat flux.}
+}
+
+@article{Weaving2025,
+  author  = {Weaving, Tim and Ralli, Alexis and Love, Peter J. and Succi, Sauro and Coveney, Peter V.},
+  title   = {Contextual subspace variational quantum eigensolver calculation of the dissociation curve of molecular nitrogen on a superconducting quantum computer},
+  journal = {npj Quantum Information},
+  volume  = {11},
+  pages   = {25},
+  year    = {2025},
+  doi     = {10.1038/s41534-024-00952-4},
+  annote  = {Full N2 potential energy curve on superconducting hardware with CS-VQE. Alternative quantum route to the same PES; benchmark for hardware accuracy.}
+}
+
+@misc{McFarthing2026,
+  howpublished  = {arXiv preprint arXiv:2602.01165},
+  author        = {McFarthing, Shane and Pellow-Jarman, Aidan and Petruccione, Francesco},
+  title         = {Noise-resilient quantum chemistry with half the qubits},
+  year          = {2026},
+  eprint        = {2602.01165},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  annote        = {Half-qubit SQD (HSQD) for N2 dissociation in the same (10e,26o) active space, reporting sub-millihartree accuracy. Direct numerical benchmark for the SQD curve here.}
+}
+
+@article{Grover2025,
+  author  = {Grover, Maninder S. and Valentini, Paolo and Bisek, Nicholas},
+  title   = {Ab initio investigation of a hypersonic double cone experiment},
+  journal = {Science Advances},
+  volume  = {11},
+  number  = {6},
+  pages   = {eads2147},
+  year    = {2025},
+  doi     = {10.1126/sciadv.ads2147},
+  annote  = {Classical quantum-mechanics-to-hypersonics chain: direct molecular simulation of a Mach 8.2 oxygen double-cone flow using ab initio potentials. Strongest evidence that PES accuracy matters for flight predictions; motivates the D0 sensitivity study.}
+}
+
+@misc{Notey2026,
+  howpublished  = {arXiv preprint arXiv:2610.35800},
+  author        = {Notey, Aakanksha and Jo, Sung Min and Panesi, Marco},
+  title         = {An ab initio quantum-chemistry-based three-temperature approach for non-equilibrium hypersonic flows: application to homogeneous 0-{D} chemical systems},
+  year          = {2026},
+  eprint        = {2610.35800},
+  archivePrefix = {arXiv},
+  annote        = {Recent classical pipeline from ab initio chemistry to a reduced multi-temperature hypersonic model. Closest classical analogue of the PES-to-kinetics chain here.}
+}
+
+@article{Givi2020,
+  author  = {Givi, Peyman and Daley, Andrew J. and Mavriplis, Dimitri and Malik, Mujeeb},
+  title   = {Quantum speedup for aeroscience and engineering},
+  journal = {AIAA Journal},
+  volume  = {58},
+  number  = {8},
+  pages   = {3715--3727},
+  year    = {2020},
+  doi     = {10.2514/1.J059183},
+  annote  = {Standard survey of quantum computing for aerospace. Positions the work within quantum aeroscience in the introduction.}
+}
+
+% ------------------------------------------------------------------
+% Methods and background references added for the manuscript.
+% ------------------------------------------------------------------
+
+@article{Park1993,
+  author  = {Park, Chul},
+  title   = {Review of chemical-kinetic problems of future {NASA} missions, {I}: {E}arth entries},
+  journal = {Journal of Thermophysics and Heat Transfer},
+  volume  = {7},
+  number  = {3},
+  pages   = {385--398},
+  year    = {1993}
+}
+
+@article{MillikanWhite1963,
+  author  = {Millikan, Roger C. and White, Donald R.},
+  title   = {Systematics of vibrational relaxation},
+  journal = {The Journal of Chemical Physics},
+  volume  = {39},
+  number  = {12},
+  pages   = {3209--3213},
+  year    = {1963}
+}
+
+@article{FayRiddell1958,
+  author  = {Fay, J. A. and Riddell, F. R.},
+  title   = {Theory of stagnation point heat transfer in dissociated air},
+  journal = {Journal of the Aeronautical Sciences},
+  volume  = {25},
+  number  = {2},
+  pages   = {73--85},
+  year    = {1958}
+}
+
+@techreport{SuttonGraves1971,
+  author      = {Sutton, Kenneth and Graves, Randolph A.},
+  title       = {A general stagnation-point convective-heating equation for arbitrary gas mixtures},
+  institution = {NASA},
+  number      = {TR R-376},
+  year        = {1971}
+}
+
+@techreport{Gnoffo1989,
+  author      = {Gnoffo, Peter A. and Gupta, Roop N. and Shinn, Judy L.},
+  title       = {Conservation equations and physical models for hypersonic air flows in thermal and chemical nonequilibrium},
+  institution = {NASA},
+  number      = {TP-2867},
+  year        = {1989}
+}
+
+@book{Anderson2006,
+  author    = {Anderson, John D.},
+  title     = {Hypersonic and High-Temperature Gas Dynamics},
+  edition   = {2nd},
+  publisher = {American Institute of Aeronautics and Astronautics},
+  address   = {Reston, VA},
+  year      = {2006}
+}
+
+@article{MarroneTreanor1963,
+  author  = {Marrone, Paul V. and Treanor, Charles E.},
+  title   = {Chemical relaxation with preferential dissociation from excited vibrational levels},
+  journal = {The Physics of Fluids},
+  volume  = {6},
+  number  = {9},
+  pages   = {1215--1221},
+  year    = {1963}
+}
+
+@article{Angeli2001,
+  author  = {Angeli, Celestino and Cimiraglia, Renzo and Evangelisti, Stefano and Leininger, Thierry and Malrieu, Jean-Paul},
+  title   = {Introduction of $n$-electron valence states for multireference perturbation theory},
+  journal = {The Journal of Chemical Physics},
+  volume  = {114},
+  number  = {23},
+  pages   = {10252--10264},
+  year    = {2001}
+}
+
+@book{HuberHerzberg1979,
+  author    = {Huber, K. P. and Herzberg, G.},
+  title     = {Molecular Spectra and Molecular Structure {IV}: Constants of Diatomic Molecules},
+  publisher = {Van Nostrand Reinhold},
+  address   = {New York},
+  year      = {1979}
+}
+
+@article{Dunning1989,
+  author  = {Dunning, Thom H.},
+  title   = {Gaussian basis sets for use in correlated molecular calculations. {I}. {T}he atoms boron through neon and hydrogen},
+  journal = {The Journal of Chemical Physics},
+  volume  = {90},
+  number  = {2},
+  pages   = {1007--1023},
+  year    = {1989}
+}
+
+@article{Sun2020,
+  author  = {Sun, Qiming and others},
+  title   = {Recent developments in the {PySCF} program package},
+  journal = {The Journal of Chemical Physics},
+  volume  = {153},
+  pages   = {024109},
+  year    = {2020}
+}
+
+@article{Motta2023,
+  author  = {Motta, Mario and Sung, Kevin J. and Whaley, K. Birgitta and Head-Gordon, Martin and Shee, James},
+  title   = {Bridging physical intuition and hardware efficiency for correlated electronic states: the local unitary cluster {J}astrow ansatz for electronic structure},
+  journal = {Chemical Science},
+  volume  = {14},
+  pages   = {11213--11227},
+  year    = {2023}
+}
+
+@misc{Kanno2023,
+  howpublished  = {arXiv preprint arXiv:2302.11320},
+  author        = {Kanno, Keita and Kohda, Masaya and Imai, Ryosuke and Koh, Sho and Mitarai, Kosuke and Mizukami, Wataru and Nakagawa, Yuya O.},
+  title         = {Quantum-selected configuration interaction: classical diagonalization of {H}amiltonians in subspaces selected by quantum computers},
+  year          = {2023},
+  eprint        = {2302.11320},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@misc{JavadiAbhari2024,
+  howpublished  = {arXiv preprint arXiv:2405.08810},
+  author        = {Javadi-Abhari, Ali and others},
+  title         = {Quantum computing with {Q}iskit},
+  year          = {2024},
+  eprint        = {2405.08810},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@article{Peruzzo2014,
+  author  = {Peruzzo, Alberto and McClean, Jarrod and Shadbolt, Peter and Yung, Man-Hong and Zhou, Xiao-Qi and Love, Peter J. and Aspuru-Guzik, Al{\'a}n and O'Brien, Jeremy L.},
+  title   = {A variational eigenvalue solver on a photonic quantum processor},
+  journal = {Nature Communications},
+  volume  = {5},
+  pages   = {4213},
+  year    = {2014}
+}
+
+@article{McArdle2020,
+  author  = {McArdle, Sam and Endo, Suguru and Aspuru-Guzik, Al{\'a}n and Benjamin, Simon C. and Yuan, Xiao},
+  title   = {Quantum computational chemistry},
+  journal = {Reviews of Modern Physics},
+  volume  = {92},
+  pages   = {015003},
+  year    = {2020}
+}
+
+@article{Bauer2020,
+  author  = {Bauer, Bela and Bravyi, Sergey and Motta, Mario and Chan, Garnet Kin-Lic},
+  title   = {Quantum algorithms for quantum chemistry and quantum materials science},
+  journal = {Chemical Reviews},
+  volume  = {120},
+  number  = {22},
+  pages   = {12685--12717},
+  year    = {2020}
+}
+
+@article{Lee2023,
+  author  = {Lee, Seunghoon and others},
+  title   = {Evaluating the evidence for exponential quantum advantage in ground-state quantum chemistry},
+  journal = {Nature Communications},
+  volume  = {14},
+  pages   = {1952},
+  year    = {2023}
+}
+
+@article{Larsen2000,
+  author  = {Larsen, Henrik and Olsen, Jeppe and J{\o}rgensen, Poul and Christiansen, Ove},
+  title   = {Full configuration interaction benchmarking of coupled-cluster models for the lowest singlet energies of {N}$_2$},
+  journal = {The Journal of Chemical Physics},
+  volume  = {113},
+  number  = {16},
+  pages   = {6677--6686},
+  year    = {2000}
+}
+
+@article{Chan2004,
+  author  = {Chan, Garnet Kin-Lic and K{\'a}llay, Mih{\'a}ly and Gauss, J{\"u}rgen},
+  title   = {State-of-the-art density matrix renormalization group and coupled cluster theory studies of the nitrogen binding curve},
+  journal = {The Journal of Chemical Physics},
+  volume  = {121},
+  number  = {13},
+  pages   = {6110--6116},
+  year    = {2004}
+}
+
+@article{Raghavachari1989,
+  author  = {Raghavachari, Krishnan and Trucks, Gary W. and Pople, John A. and Head-Gordon, Martin},
+  title   = {A fifth-order perturbation comparison of electron correlation theories},
+  journal = {Chemical Physics Letters},
+  volume  = {157},
+  number  = {6},
+  pages   = {479--483},
+  year    = {1989}
+}
+
+@article{White1992,
+  author  = {White, Steven R.},
+  title   = {Density matrix formulation for quantum renormalization groups},
+  journal = {Physical Review Letters},
+  volume  = {69},
+  number  = {19},
+  pages   = {2863--2866},
+  year    = {1992},
+  doi     = {10.1103/PhysRevLett.69.2863}
+}
+
+@article{Zhai2023,
+  author  = {Zhai, Huanchen and Larsson, Henrik R. and Lee, Seunghoon and Cui, Zhi-Hao and Zhu, Tianyu and Sun, Chong and Peng, Linqing and Peng, Ruojing and Liao, Ke and T{\"o}lle, Johannes and Yang, Junjie and Li, Shuoxue and Chan, Garnet Kin-Lic},
+  title   = {Block2: A comprehensive open source framework to develop and apply state-of-the-art {DMRG} algorithms in electronic structure and beyond},
+  journal = {The Journal of Chemical Physics},
+  volume  = {159},
+  number  = {23},
+  pages   = {234801},
+  year    = {2023},
+  doi     = {10.1063/5.0180424}
+}
+
+@article{Reinholdt2025,
+  author  = {Reinholdt, Peter and Ziems, Karl Michael and Kjellgren, Erik Rosendahl and Coriani, Sonia and Sauer, Stephan P. A. and Kongsted, Jacob},
+  title   = {Critical limitations in quantum-selected configuration interaction methods},
+  journal = {Journal of Chemical Theory and Computation},
+  volume  = {21},
+  number  = {14},
+  pages   = {6811--6822},
+  year    = {2025},
+  doi     = {10.1021/acs.jctc.5c00375}
+}
+
+@article{CandlerMacCormack1991,
+  author  = {Candler, Graham V. and MacCormack, Robert W.},
+  title   = {Computation of weakly ionized hypersonic flows in thermochemical nonequilibrium},
+  journal = {Journal of Thermophysics and Heat Transfer},
+  volume  = {5},
+  number  = {3},
+  pages   = {266--273},
+  year    = {1991},
+  doi     = {10.2514/3.260}
+}
+
+@article{TauberSutton1991,
+  author  = {Tauber, Michael E. and Sutton, Kenneth},
+  title   = {Stagnation-point radiative heating relations for {E}arth and {M}ars entries},
+  journal = {Journal of Spacecraft and Rockets},
+  volume  = {28},
+  number  = {1},
+  pages   = {40--42},
+  year    = {1991},
+  doi     = {10.2514/3.26206}
+}
+
+@misc{VaqueroSabater2026,
+  howpublished  = {arXiv preprint arXiv:2605.23697},
+  author        = {Vaquero-Sabater, Nonia and Carreras, Abel and Broers, Lukas and Shirakawa, Tomonori and Yunoki, Seiji and Casanova, David},
+  title         = {Noise and configuration recovery impact on quantum selected configuration interaction},
+  year          = {2026},
+  eprint        = {2605.23697},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@misc{vanRossum2026,
+  howpublished  = {arXiv preprint arXiv:2608.11569},
+  author        = {van Rossum, Connor and Cohn, Jeffery and Shrapnel, Sally and Gupta, Riddhi},
+  title         = {Improved quantum sampling methods for molecular simulations},
+  year          = {2026},
+  eprint        = {2608.11569},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@misc{BonillaVargas2026,
+  howpublished  = {arXiv preprint arXiv:2608.05314},
+  author        = {Bonilla Vargas, Nicol{\'a}s},
+  title         = {Machine learning for sample-based quantum diagonalization: a review of generative configuration recovery and the classical-simulability frontier},
+  year          = {2026},
+  eprint        = {2608.05314},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@misc{AnuragKSV2026,
+  howpublished  = {arXiv preprint arXiv:2604.01983},
+  author        = {{Anurag K. S. V.} and Patra, Ashish Kumar and Mukherjee, Manas and Shukla, Alok and {Sai Shankar P.} and Bhat, Ruchika and {Radhika T. S. L.} and {Jaiganesh G}},
+  title         = {Toward chemically accurate quantum simulations on quantum hardware: A quantum-{HPC} hybrid approach},
+  year          = {2026},
+  eprint        = {2604.01983},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@article{Ruscic2014,
+  author  = {Ruscic, Branko and Feller, David and Peterson, Kirk A.},
+  title   = {Active Thermochemical Tables: dissociation energies of several homonuclear first-row diatomics and related thermochemical values},
+  journal = {Theoretical Chemistry Accounts},
+  volume  = {133},
+  pages   = {1415},
+  year    = {2014}
+}
+
+@misc{ZhangOtten2025,
+  author        = {Zhang, Hao and Otten, Matthew},
+  title         = {An auto-initializing algorithm to determine electronic ground states from random {S}later determinants},
+  year          = {2025},
+  eprint        = {2511.14734},
+  archivePrefix = {arXiv}
+}
+
+@misc{Kirby2026,
+  author        = {Kirby, William and others},
+  title         = {Observation of improved accuracy over classical sparse ground-state solvers using a quantum computer},
+  year          = {2026},
+  eprint        = {2603.03496},
+  archivePrefix = {arXiv}
+}
+
+@article{GroverValentini2022,
+  author  = {Grover, Maninder S. and Valentini, Paolo},
+  title   = {Comparative analysis of internal energy excitation and dissociation of nitrogen predicted by independently developed ab initio potential energy surfaces},
+  journal = {Physical Review Fluids},
+  volume  = {7},
+  pages   = {123401},
+  year    = {2022},
+  doi     = {10.1103/PhysRevFluids.7.123401}
+}
+
+@misc{WaveriderUQ2024,
+  author        = {{Authors to be confirmed}},
+  title         = {Analysis of thermochemical non-equilibrium hypersonic flow over a waverider with uncertainty quantification},
+  year          = {2024},
+  eprint        = {2405.15875},
+  archivePrefix = {arXiv},
+  note          = {Author list not verified; confirm on the arXiv listing before submission}
+}
