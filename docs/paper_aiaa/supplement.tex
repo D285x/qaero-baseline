@@ -1,0 +1,145 @@
+\documentclass[journal]{new-aiaa}
+%\documentclass[conf]{new-aiaa} for conference papers
+\usepackage[utf8]{inputenc}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[version=4]{mhchem}
+\usepackage{siunitx}
+\usepackage{longtable,tabularx}
+\setlength\LTleft{0pt}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[nameinlink]{cleveref}
+\hypersetup{hidelinks}
+\newcommand{\doi}[1]{\url{https://doi.org/#1}}
+
+\sisetup{detect-all,range-phrase={ to },range-units=single}
+\DeclareSIUnit\hartree{Ha}
+\DeclareSIUnit\mHa{mHa}
+\DeclareSIUnit\angstrom{\text{\AA}}
+
+% AIAA cross-reference style: Fig. 1, Table 1, Sec. II, Eq. (1)
+\crefname{figure}{Fig.}{Figs.}
+\Crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\Crefname{table}{Table}{Tables}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\crefname{subsection}{Sec.}{Secs.}
+\Crefname{subsection}{Section}{Sections}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Equation}{Equations}
+
+\raggedbottom
+\newcommand{\Dz}{D_0}
+\newcommand{\De}{D_e}
+\newcommand{\Tv}{T_v}
+\newcommand{\Nt}{\ce{N2}}
+\newcommand{\Ot}{\ce{O2}}
+
+\title{Supplementary Material: How Accurate Must Quantum Chemistry Be for Hypersonic Heating Predictions?}
+
+\author{Shaun Praneeth Raj\footnote{Undergraduate Student, Department of Electronics and Communication Engineering; corresponding author; shaunpraneethraj06@gmail.com.}}
+\affil{Anurag University, Hyderabad, Telangana 500088, India}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\begin{document}
+
+\maketitle
+
+\noindent These tables support the sensitivity analysis and the shock-layer propagation of the main text and are numbered S1 to S4.
+
+\begin{table}[ht]
+\centering
+\caption{Reference post-shock solution at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}, $R_n=\SI{1}{\metre}$, with $\Dz(\Nt)=\SI{9.754}{\electronvolt}$.}
+\label{tab:baseline}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Frozen post-shock $T$ & \SI{23848}{\kelvin} \\
+Equilibrium post-shock $T$ & \SI{6269}{\kelvin} \\
+Peak $\Tv$ & \SI{12170}{\kelvin} \\
+Relaxation length (5\,\% band) & \SI{5.45}{\milli\metre} \\
+Equilibrium $Y$ (\Nt, \ce{N}, \ce{O}, \ce{NO}) & 0.391, 0.375, 0.232, 0.003 \\
+$q_w$, catalytic wall (Fay--Riddell) & \SI{113.6}{\watt\per\square\centi\metre} \\
+$q_w$, non-catalytic wall & \SI{33.9}{\watt\per\square\centi\metre} \\
+$q_w$, Sutton--Graves & \SI{104.9}{\watt\per\square\centi\metre} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Robustness of the $\Dz$ tolerance. Top: $\Dz$ error (eV) that changes each quantity by 1\,\% at five entry speeds (\SI{60}{\kilo\metre}, $R_n=\SI{1}{\metre}$). Bottom: change at \SI{7}{\kilo\metre\per\second} when the \Nt{} dissociation rate is halved or doubled.}
+\label{tab:scope}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$u$ (\si{\kilo\metre\per\second}) & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+Equilibrium $T$ & 0.15 & 0.13 & 0.13 & 0.16 & 0.14 \\
+Relaxation length & 0.03 & 0.04 & 0.03 & 0.03 & 0.05 \\
+$q_w$, non-catalytic & 0.12 & 0.12 & 0.12 & 0.16 & 0.11 \\
+$q_w$, catalytic & 11.5 & 4.3 & 2.0 & 1.5 & 1.9 \\
+\midrule
+ & \multicolumn{2}{c}{$k_d\times0.5$} & & \multicolumn{2}{c}{$k_d\times2$} \\
+Relaxation length & \multicolumn{2}{c}{$+17.8$\,\%} & & \multicolumn{2}{c}{$-20.7$\,\%} \\
+Peak $\Tv$ & \multicolumn{2}{c}{$+2.6$\,\%} & & \multicolumn{2}{c}{$-3.7$\,\%} \\
+$T_{\mathrm{eq}}$, $q_w$ (both walls) & \multicolumn{2}{c}{$<0.01$\,\%} & & \multicolumn{2}{c}{$<0.01$\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{$\Dz$ error (eV) that changes each quantity by 1\,\% under variations of the flow model, at \SI{7}{\kilo\metre\per\second} and \SI{60}{\kilo\metre} unless stated. $T_{\mathrm{eq}}$: equilibrium temperature; $L$: relaxation length; $q_{\mathrm{nc}}$, $q_{\mathrm{c}}$: non-catalytic and catalytic heating.}
+\label{tab:robust}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ & $L$ & $q_{\mathrm{c}}$ \\
+\midrule
+Baseline & 0.131 & 0.124 & 0.032 & 1.98 \\
+Anharmonic vibration & 0.130 & 0.123 & 0.031 & 1.99 \\
+Electronic excitation & 0.133 & 0.121 & 0.027 & 2.07 \\
+Both & 0.133 & 0.120 & 0.027 & 2.08 \\
+Preferential V--D coupling & 0.131 & 0.124 & 0.033 & 1.98 \\
+Exchange rates $\times0.5$ / $\times2$ & 0.131 & 0.124 & 0.024 / 0.042 & 1.98 \\
+Relaxation times $\times0.5$ / $\times2$ & 0.131 & 0.124 & 0.026 / 0.039 & 1.98 \\
+$Pr\pm20\,\%$ & 0.131 & 0.124 & 0.032 & 1.98 \\
+$Le-20\,\%$ / $+20\,\%$ & 0.131 & 0.124 & 0.032 & 1.30 / 3.37 \\
+\SI{50}{\kilo\metre} & 0.133 & 0.127 & 0.035 & 2.12 \\
+\SI{70}{\kilo\metre} & 0.138 & 0.122 & 0.029 & 1.83 \\
+\SI{4}{\kilo\metre\per\second} & 1.50 & 0.65 & 1.07 & 17.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Shift of equilibrium temperature $T_{\mathrm{eq}}$ and non-catalytic heat flux $q_{\mathrm{nc}}$ (\%) for each $\Dz$, referred to the exact value in the same basis (8.64\,eV), and, for the SQD values after the composite correction of the table of composite dissociation energies in the main text, to experiment (9.754\,eV). Full flow-model solutions at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}.}
+\label{tab:propref}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & $\Dz$ (eV) & \multicolumn{2}{c}{vs exact, same basis} & $\Dz$ + $\Delta_{\mathrm{TZ}}$ (eV) & \multicolumn{2}{c}{vs experiment} \\
+\cmidrule(lr){3-4}\cmidrule(l){6-7}
+ & & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ & & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ \\
+\midrule
+SCI, unconstrained spin & 8.63 & $-0.1$ & $-0.1$ & 9.30 & & \\
+SCI, singlet & 9.05 & $+3.4$ & $+3.6$ & & & \\
+SQD, \texttt{ibm\_kingston} & 10.59 & $+16.3$ & $+17.2$ & 11.26 & $+11.5$ & $+12.2$ \\
+SQD, \texttt{ibm\_fez} & 10.12 & $+12.4$ & $+13.0$ & 10.79 & $+7.9$ & $+8.4$ \\
+SQD, \texttt{ibm\_marrakesh} & 10.07 & $+12.0$ & $+12.6$ & 10.74 & $+7.5$ & $+8.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

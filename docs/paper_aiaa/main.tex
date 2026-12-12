@@ -176,7 +176,7 @@ where $\beta=R_n^{-1}\sqrt{2(p_e-p_\infty)/\rho_e}$ is the Newtonian velocity gr
 The reference condition is a free-stream velocity of \SI{7}{\kilo\metre\per\second} at \SI{60}{\kilo\metre} altitude ($T_\infty=\SI{247}{\kelvin}$, $p_\infty=\SI{21.96}{\pascal}$), a nose radius of \SI{1}{\metre} and a wall temperature of \SI{300}{\kelvin}. The heat-flux evaluation uses $\mathrm{Pr}=0.71$, $\mathrm{Le}=1.4$ and Sutherland viscosity.
 
 \subsection{Verification of the flow model}
-Conservation residuals along the relaxation zone remain below $2\times10^{-15}$ in relative terms, and the relaxed end state agrees with the model's own Gibbs equilibrium to better than $10^{-8}$\,\si{\kelvin}, so the kinetic and thermodynamic descriptions are mutually consistent. The equilibrium post-shock temperature agrees with Cantera, restricted to the same five species with NASA nine-coefficient thermodynamics, to within 0.4\,\% at 5 and \SI{7}{\kilo\metre\per\second} and 0.8\,\% at \SI{8}{\kilo\metre\per\second}; at \SI{9}{\kilo\metre\per\second} the model without electronic excitation lies 4.8\,\% above Cantera. Carrying the electronic levels of all five species at $\Tv$ (the variant of \cref{tab:robust}) brings the difference to within 0.25\,\% at every speed from 5 to \SI{9}{\kilo\metre\per\second}, so the residual difference is attributed to electronic excitation. Allowing ionization in Cantera lowers the equilibrium temperature by less than 0.1\,\% up to \SI{8}{\kilo\metre\per\second} and by 1.1\,\% at \SI{9}{\kilo\metre\per\second}. The catalytic Fay--Riddell heat flux lies 7 to 9\,\% above the Sutton--Graves value, which is typical agreement for these correlations.
+Conservation residuals along the relaxation zone remain below $2\times10^{-15}$ in relative terms, and the relaxed end state agrees with the model's own Gibbs equilibrium to better than $10^{-8}$\,\si{\kelvin}, so the kinetic and thermodynamic descriptions are mutually consistent. The equilibrium post-shock temperature agrees with Cantera, restricted to the same five species with NASA nine-coefficient thermodynamics, to within 0.4\,\% at 5 and \SI{7}{\kilo\metre\per\second} and 0.8\,\% at \SI{8}{\kilo\metre\per\second}; at \SI{9}{\kilo\metre\per\second} the model without electronic excitation lies 4.8\,\% above Cantera. Carrying the electronic levels of all five species at $\Tv$ (the variant of Table~S3 of the Supplement) brings the difference to within 0.25\,\% at every speed from 5 to \SI{9}{\kilo\metre\per\second}, so the residual difference is attributed to electronic excitation. Allowing ionization in Cantera lowers the equilibrium temperature by less than 0.1\,\% up to \SI{8}{\kilo\metre\per\second} and by 1.1\,\% at \SI{9}{\kilo\metre\per\second}. The catalytic Fay--Riddell heat flux lies 7 to 9\,\% above the Sutton--Graves value, which is typical agreement for these correlations.
 
 \subsection{Classical electronic-structure references}
 Classical potential curves for \Nt{} were computed with PySCF \cite{Sun2020} in the cc-pVDZ and cc-pVTZ basis sets \cite{Dunning1989} using full-valence CASSCF(10e,8o), strongly contracted NEVPT2 on the CASSCF reference \cite{Angeli2001}, and CCSD(T) \cite{Raghavachari1989} near equilibrium. Experimental constants are taken from Huber and Herzberg \cite{HuberHerzberg1979}. Spectroscopic constants are obtained from a quartic polynomial fitted to the seven points nearest the minimum. The well depth $\De$ is the energy difference between the fitted minimum and the most stretched geometry, and $\Dz=\De-\mathrm{ZPE}$ with a Morse estimate of the zero-point energy.
@@ -216,28 +216,7 @@ SQD diagonalizes the Hamiltonian in a product space $S\times S$ of $\alpha$ and 
 
 \subsection{Sensitivity of the flow to the dissociation energy}
 \label{sec:sens}
-\Cref{tab:baseline} lists the reference solution with the experimental $\Dz$. The frozen post-shock temperature of \SI{23848}{\kelvin} falls to an equilibrium value of \SI{6269}{\kelvin} as vibration is excited and the molecules dissociate. Oxygen dissociates almost completely, and roughly half of the nitrogen mass is atomic at equilibrium.
-
-\begin{table}[t]
-\centering
-\caption{Reference post-shock solution at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}, $R_n=\SI{1}{\metre}$, with $\Dz(\Nt)=\SI{9.754}{\electronvolt}$.}
-\label{tab:baseline}
-\small
-\begin{tabular}{@{}lr@{}}
-\toprule
-Quantity & Value \\
-\midrule
-Frozen post-shock $T$ & \SI{23848}{\kelvin} \\
-Equilibrium post-shock $T$ & \SI{6269}{\kelvin} \\
-Peak $\Tv$ & \SI{12170}{\kelvin} \\
-Relaxation length (5\,\% band) & \SI{5.45}{\milli\metre} \\
-Equilibrium $Y$ (\Nt, \ce{N}, \ce{O}, \ce{NO}) & 0.391, 0.375, 0.232, 0.003 \\
-$q_w$, catalytic wall (Fay--Riddell) & \SI{113.6}{\watt\per\square\centi\metre} \\
-$q_w$, non-catalytic wall & \SI{33.9}{\watt\per\square\centi\metre} \\
-$q_w$, Sutton--Graves & \SI{104.9}{\watt\per\square\centi\metre} \\
-\bottomrule
-\end{tabular}
-\end{table}
+Table~S1 of the Supplement lists the reference solution with the experimental $\Dz$. The frozen post-shock temperature of \SI{23848}{\kelvin} falls to an equilibrium value of \SI{6269}{\kelvin} as vibration is excited and the molecules dissociate. Oxygen dissociates almost completely, and roughly half of the nitrogen mass is atomic at equilibrium.
 
 \Cref{fig:sens} shows how five predicted quantities respond when $\Dz(\Nt)$ is perturbed by up to $\pm\SI{1.2}{\electronvolt}$. Over this range the response of the temperatures and heat fluxes is close to linear, while that of the relaxation length is curved. A larger $\Dz$ means that less nitrogen dissociates and less energy is absorbed by chemistry, so the equilibrium temperature rises and less chemical enthalpy is locked in atoms at the boundary-layer edge. With Park's forward rate held fixed, a larger $\Dz$ also lowers the equilibrium constant and so speeds up recombination, and the gas reaches its less-dissociated equilibrium sooner: the relaxation length shortens.
 
@@ -274,58 +253,9 @@ The catalytic-wall heat flux is the exception. Its sensitivity is only 0.5\,\% p
 
 \emph{Thermochemistry and rate.} If $\Dz$ also set the activation temperature of the forward dissociation rate, as in a model that ties $\theta_d$ to $\Dz$, the two effects would partly cancel. For the hardware value, $\Dz=\SI{10.59}{\electronvolt}$, the thermochemistry alone shortens the relaxation length by 20.6\,\% and shifting the \Nt{} rate exponent alone lengthens it by 22.5\,\%; applied together they give $-2.7$\,\%, which is the product of the two and hides both. A model that tied the activation temperatures of all three dissociation reactions to the computed energies, as an earlier version of the code did, would in addition move the \ce{NO} exponent, because $\Dz(\ce{NO})$ follows from the nitrogen formation enthalpy when the \ce{NO} formation enthalpy is held fixed (\SI{+0.42}{\electronvolt} here), and would report a net change of $+9.8$\,\%. The rate channel leaves the equilibrium temperature and both heat fluxes unchanged to better than 0.01\,\%, because these are set by the equilibrium state, and changes the peak vibrational temperature by 2.7\,\%. The tolerances for equilibrium temperature and heating therefore do not depend on how the rate is modelled.
 
-\Cref{tab:scope} tests whether these tolerances depend on the flight condition and how they compare with kinetic uncertainty. Over entry speeds from 5 to \SI{9}{\kilo\metre\per\second} at \SI{60}{\kilo\metre}, the $\Dz$ error that moves equilibrium temperature or non-catalytic heating by 1\,\% stays between 0.11 and \SI{0.16}{\electronvolt}, so a single design tolerance of \SI{0.11}{\electronvolt} (\SI{4}{\mHa}), the smallest of these values, applies at every speed. At \SI{9}{\kilo\metre\per\second} the model without electronic excitation overpredicts the equilibrium temperature by 4.8\,\% (verification subsection); with electronic excitation included the tolerances there are 0.42\,\si{\electronvolt} for temperature and 0.23\,\si{\electronvolt} for non-catalytic heating, so the values of \cref{tab:scope} and the design tolerance are conservative at that speed. The relaxation length behaves differently: its tolerance is 0.03 to \SI{0.05}{\electronvolt}, and changing the Park \Nt{} dissociation rate by a factor of two, a typical uncertainty for such rates, changes it by 18 to 21\,\%, as much as a $\Dz$ error of 0.57 to \SI{0.66}{\electronvolt}. The same rate change leaves the equilibrium temperature and both heat fluxes unchanged, because they are set by thermodynamics rather than kinetics. The accuracy requirement on $\Dz$ is therefore meaningful for equilibrium temperature and non-catalytic heating, whereas the relaxation length is limited by kinetic data at present and is not used to set the target.
+Table~S2 of the Supplement tests whether these tolerances depend on the flight condition and how they compare with kinetic uncertainty. Over entry speeds from 5 to \SI{9}{\kilo\metre\per\second} at \SI{60}{\kilo\metre}, the $\Dz$ error that moves equilibrium temperature or non-catalytic heating by 1\,\% stays between 0.11 and \SI{0.16}{\electronvolt}, so a single design tolerance of \SI{0.11}{\electronvolt} (\SI{4}{\mHa}), the smallest of these values, applies at every speed. At \SI{9}{\kilo\metre\per\second} the model without electronic excitation overpredicts the equilibrium temperature by 4.8\,\% (verification subsection); with electronic excitation included the tolerances there are 0.42\,\si{\electronvolt} for temperature and 0.23\,\si{\electronvolt} for non-catalytic heating, so the values of Table~S2 and the design tolerance are conservative at that speed. The relaxation length behaves differently: its tolerance is 0.03 to \SI{0.05}{\electronvolt}, and changing the Park \Nt{} dissociation rate by a factor of two, a typical uncertainty for such rates, changes it by 18 to 21\,\%, as much as a $\Dz$ error of 0.57 to \SI{0.66}{\electronvolt}. The same rate change leaves the equilibrium temperature and both heat fluxes unchanged, because they are set by thermodynamics rather than kinetics. The accuracy requirement on $\Dz$ is therefore meaningful for equilibrium temperature and non-catalytic heating, whereas the relaxation length is limited by kinetic data at present and is not used to set the target.
 
-\begin{table}[t]
-\centering
-\caption{Robustness of the $\Dz$ tolerance. Top: $\Dz$ error (eV) that changes each quantity by 1\,\% at five entry speeds (\SI{60}{\kilo\metre}, $R_n=\SI{1}{\metre}$). Bottom: change at \SI{7}{\kilo\metre\per\second} when the \Nt{} dissociation rate is halved or doubled.}
-\label{tab:scope}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-$u$ (\si{\kilo\metre\per\second}) & 5 & 6 & 7 & 8 & 9 \\
-\midrule
-Equilibrium $T$ & 0.15 & 0.13 & 0.13 & 0.16 & 0.14 \\
-Relaxation length & 0.03 & 0.04 & 0.03 & 0.03 & 0.05 \\
-$q_w$, non-catalytic & 0.12 & 0.12 & 0.12 & 0.16 & 0.11 \\
-$q_w$, catalytic & 11.5 & 4.3 & 2.0 & 1.5 & 1.9 \\
-\midrule
- & \multicolumn{2}{c}{$k_d\times0.5$} & & \multicolumn{2}{c}{$k_d\times2$} \\
-Relaxation length & \multicolumn{2}{c}{$+17.8$\,\%} & & \multicolumn{2}{c}{$-20.7$\,\%} \\
-Peak $\Tv$ & \multicolumn{2}{c}{$+2.6$\,\%} & & \multicolumn{2}{c}{$-3.7$\,\%} \\
-$T_{\mathrm{eq}}$, $q_w$ (both walls) & \multicolumn{2}{c}{$<0.01$\,\%} & & \multicolumn{2}{c}{$<0.01$\,\%} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\Cref{tab:robust} repeats the tolerance calculation at \SI{7}{\kilo\metre\per\second} with each simplification of the flow model removed in turn. Anharmonic vibrational levels truncated at $\Dz$, and electronic excitation of all five species carried at $\Tv$ following Park's two-temperature convention, change the tolerance for equilibrium temperature and non-catalytic heating by less than \SI{0.004}{\electronvolt}. A preferential vibration--dissociation coupling, in which each dissociation removes $0.3\,\Dz$ of vibrational energy \cite{CandlerMacCormack1991}, lowers the peak vibrational temperature from \num{12170} to \SI{9740}{\kelvin}, so most of the overshoot of $\Tv$ above $T$ obtained with the non-preferential model is an artifact of that model, and doubles the relaxation length to \SI{11.7}{\milli\metre}; the $\Dz$ tolerances are unchanged. Halving or doubling the Zeldovich exchange rates or the Millikan--White relaxation times moves only the relaxation-length tolerance, between 0.024 and \SI{0.042}{\electronvolt}. Changing the Prandtl number by $\pm20\,\%$ scales both heat fluxes by the same factor and leaves every tolerance unchanged; the Lewis number enters only the catalytic flux, whose tolerance stays above \SI{1.3}{\electronvolt}. At 50 and \SI{70}{\kilo\metre} the tolerances lie between 0.12 and \SI{0.14}{\electronvolt}. At \SI{4}{\kilo\metre\per\second}, where only 0.2\,\% of the mass is atomic nitrogen at equilibrium, they relax to \SI{1.5}{\electronvolt} for temperature and \SI{0.65}{\electronvolt} for non-catalytic heating, so the \SI{0.11}{\electronvolt} target applies where \Nt{} dissociation is substantial, which is the regime of interest. Across every dissociated-flow variant of \cref{tab:robust}, the tolerance for equilibrium temperature and non-catalytic heating stays between 0.12 and \SI{0.14}{\electronvolt}; together with \cref{tab:scope} this fixes the design tolerance at \SI{0.11}{\electronvolt}, which applies to every dissociated-flow variation tested but not to the \SI{4}{\kilo\metre\per\second} case.
-
-\begin{table}[t]
-\centering
-\caption{$\Dz$ error (eV) that changes each quantity by 1\,\% under variations of the flow model, at \SI{7}{\kilo\metre\per\second} and \SI{60}{\kilo\metre} unless stated. $T_{\mathrm{eq}}$: equilibrium temperature; $L$: relaxation length; $q_{\mathrm{nc}}$, $q_{\mathrm{c}}$: non-catalytic and catalytic heating.}
-\label{tab:robust}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Variant & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ & $L$ & $q_{\mathrm{c}}$ \\
-\midrule
-Baseline & 0.131 & 0.124 & 0.032 & 1.98 \\
-Anharmonic vibration & 0.130 & 0.123 & 0.031 & 1.99 \\
-Electronic excitation & 0.133 & 0.121 & 0.027 & 2.07 \\
-Both & 0.133 & 0.120 & 0.027 & 2.08 \\
-Preferential V--D coupling & 0.131 & 0.124 & 0.033 & 1.98 \\
-Exchange rates $\times0.5$ / $\times2$ & 0.131 & 0.124 & 0.024 / 0.042 & 1.98 \\
-Relaxation times $\times0.5$ / $\times2$ & 0.131 & 0.124 & 0.026 / 0.039 & 1.98 \\
-$Pr\pm20\,\%$ & 0.131 & 0.124 & 0.032 & 1.98 \\
-$Le-20\,\%$ / $+20\,\%$ & 0.131 & 0.124 & 0.032 & 1.30 / 3.37 \\
-\SI{50}{\kilo\metre} & 0.133 & 0.127 & 0.035 & 2.12 \\
-\SI{70}{\kilo\metre} & 0.138 & 0.122 & 0.029 & 1.83 \\
-\SI{4}{\kilo\metre\per\second} & 1.50 & 0.65 & 1.07 & 17.1 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Table~S3 repeats the tolerance calculation at \SI{7}{\kilo\metre\per\second} with each simplification of the flow model removed in turn. Anharmonic vibrational levels truncated at $\Dz$, and electronic excitation of all five species carried at $\Tv$ following Park's two-temperature convention, change the tolerance for equilibrium temperature and non-catalytic heating by less than \SI{0.004}{\electronvolt}. A preferential vibration--dissociation coupling, in which each dissociation removes $0.3\,\Dz$ of vibrational energy \cite{CandlerMacCormack1991}, lowers the peak vibrational temperature from \num{12170} to \SI{9740}{\kelvin}, so most of the overshoot of $\Tv$ above $T$ obtained with the non-preferential model is an artifact of that model, and doubles the relaxation length to \SI{11.7}{\milli\metre}; the $\Dz$ tolerances are unchanged. Halving or doubling the Zeldovich exchange rates or the Millikan--White relaxation times moves only the relaxation-length tolerance, between 0.024 and \SI{0.042}{\electronvolt}. Changing the Prandtl number by $\pm20\,\%$ scales both heat fluxes by the same factor and leaves every tolerance unchanged; the Lewis number enters only the catalytic flux, whose tolerance stays above \SI{1.3}{\electronvolt}. At 50 and \SI{70}{\kilo\metre} the tolerances lie between 0.12 and \SI{0.14}{\electronvolt}. At \SI{4}{\kilo\metre\per\second}, where only 0.2\,\% of the mass is atomic nitrogen at equilibrium, they relax to \SI{1.5}{\electronvolt} for temperature and \SI{0.65}{\electronvolt} for non-catalytic heating, so the \SI{0.11}{\electronvolt} target applies where \Nt{} dissociation is substantial, which is the regime of interest. Across every dissociated-flow variant of Table~S3, the tolerance for equilibrium temperature and non-catalytic heating stays between 0.12 and \SI{0.14}{\electronvolt}; together with Table~S2 this fixes the design tolerance at \SI{0.11}{\electronvolt}, which applies to every dissociated-flow variation tested but not to the \SI{4}{\kilo\metre\per\second} case.
 
 For calibration, NEVPT2 underestimates the experimental $\Dz(\Nt)$ by \SI{1.04}{\electronvolt} in cc-pVDZ and by \SI{0.37}{\electronvolt} in cc-pVTZ. Even the triple-zeta multireference result produces a 2.8\,\% error in equilibrium temperature and a 2.9\,\% error in non-catalytic heating. Basis-set incompleteness, rather than the treatment of correlation, dominates the classical error budget at this level.
 
@@ -521,28 +451,7 @@ One qualification concerns spin. At \SI{4.00}{\angstrom} the singlet, triplet, q
 \subsection{Propagation to the shock layer}
 \Cref{tab:prop} and \cref{fig:shock} carry the hardware $\Dz$ through the flow model. Relative to the reference with the experimental value, the \texttt{ibm\_kingston} result, $\Dz=\SI{10.59}{\electronvolt}$, raises the equilibrium shock-layer temperature by \SI{399}{\kelvin}, shortens the relaxation zone from 5.45 to \SI{4.33}{\milli\metre}, reduces the atomic nitrogen fraction at equilibrium from 0.375 to 0.332, and increases the non-catalytic heat flux by 6.7\,\%. The catalytic heat flux changes by only 0.4\,\%. The NEVPT2/DZ result, whose error has the opposite sign and a similar magnitude, produces shifts of comparable size in the other direction. The NEVPT2/TZ result is the only one in the table whose temperature and heating shifts fall below 3\,\%. The lower hardware values from \texttt{ibm\_fez} and \texttt{ibm\_marrakesh}, 10.07 to \SI{10.13}{\electronvolt}, give smaller but still unacceptable shifts: equilibrium temperature rises by 2.4 to 2.8\,\%, non-catalytic heating by 2.5 to 2.9\,\%, and the relaxation length falls by 9 to 10\,\%. The SCI value differs from the exact same-basis value by \SI{0.013}{\electronvolt}, which by \cref{tab:sens} moves equilibrium temperature and non-catalytic heating by about 0.1\,\%.
 
-These shifts are referred to the experimental $\Dz$ and therefore include the double-zeta basis error of about $-1.1$\,eV, which has the opposite sign to the SQD error and partly cancels it; the $-7.9$ and $-8.3$\,\% of NEVPT2/DZ are mostly basis error. \Cref{tab:propref} refers the same calculations to the exact value in the same basis, $\Dz=\SI{8.64}{\electronvolt}$, which isolates the error of the method, and to experiment after the composite correction of \cref{tab:composite}. In the same basis the SQD errors correspond to shifts of 12 to 16\,\% in equilibrium temperature and 13 to 17\,\% in non-catalytic heating, and a spin-adapted SCI value to 3.4 and 3.6\,\%. Every hardware value exceeds the tolerance by more than an order of magnitude on either reference.
-
-\begin{table}[t]
-\centering
-\caption{Shift of equilibrium temperature $T_{\mathrm{eq}}$ and non-catalytic heat flux $q_{\mathrm{nc}}$ (\%) for each $\Dz$, referred to the exact value in the same basis (8.64\,eV), and, for the SQD values after the composite correction of \cref{tab:composite}, to experiment (9.754\,eV). Full flow-model solutions at \SI{7}{\kilo\metre\per\second}, \SI{60}{\kilo\metre}.}
-\label{tab:propref}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
- & $\Dz$ (eV) & \multicolumn{2}{c}{vs exact, same basis} & $\Dz$ + $\Delta_{\mathrm{TZ}}$ (eV) & \multicolumn{2}{c}{vs experiment} \\
-\cmidrule(lr){3-4}\cmidrule(l){6-7}
- & & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ & & $T_{\mathrm{eq}}$ & $q_{\mathrm{nc}}$ \\
-\midrule
-SCI, unconstrained spin & 8.63 & $-0.1$ & $-0.1$ & 9.30 & & \\
-SCI, singlet & 9.05 & $+3.4$ & $+3.6$ & & & \\
-SQD, \texttt{ibm\_kingston} & 10.59 & $+16.3$ & $+17.2$ & 11.26 & $+11.5$ & $+12.2$ \\
-SQD, \texttt{ibm\_fez} & 10.12 & $+12.4$ & $+13.0$ & 10.79 & $+7.9$ & $+8.4$ \\
-SQD, \texttt{ibm\_marrakesh} & 10.07 & $+12.0$ & $+12.6$ & 10.74 & $+7.5$ & $+8.0$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+These shifts are referred to the experimental $\Dz$ and therefore include the double-zeta basis error of about $-1.1$\,eV, which has the opposite sign to the SQD error and partly cancels it; the $-7.9$ and $-8.3$\,\% of NEVPT2/DZ are mostly basis error. Table~S4 of the Supplement refers the same calculations to the exact value in the same basis, $\Dz=\SI{8.64}{\electronvolt}$, which isolates the error of the method, and to experiment after the composite correction of \cref{tab:composite}. In the same basis the SQD errors correspond to shifts of 12 to 16\,\% in equilibrium temperature and 13 to 17\,\% in non-catalytic heating, and a spin-adapted SCI value to 3.4 and 3.6\,\%. Every hardware value exceeds the tolerance by more than an order of magnitude on either reference.
 
 \begin{table}[t]
 \centering
@@ -579,7 +488,7 @@ $q_w$ non-cat.\ (\si{\watt\per\square\centi\metre}) & 33.9 & 31.1 & 32.9 & 36.2 
 \label{sec:discussion}
 
 \subsection{Distance from the engineering target}
-The tolerances in \cref{tab:sens,tab:scope,tab:robust} place the useful target for $\Dz(\Nt)$ at \SI{0.11}{\electronvolt}, or \SI{4}{\mHa}, for equilibrium temperature and non-catalytic heating, at every speed from 5 to \SI{9}{\kilo\metre\per\second}, at altitudes from 50 to \SI{70}{\kilo\metre} and under every dissociated-flow model variation tested; the relaxation length is limited by kinetic uncertainty rather than by $\Dz$. The hardware results miss the exact same-basis value by 1.4 to \SI{1.95}{\electronvolt}, one to two orders of magnitude above the target, and the \SI{0.5}{\electronvolt} spread between processors is itself five times the target. Classical SCI with the same number of determinants misses it by \SI{0.013}{\electronvolt}, within the uncertainty of the reference, when the dissociation limit is spin-mixed, and by \SI{0.41}{\electronvolt} when a singlet is enforced. Within the basis set, the target is therefore met by a classical method at a fraction of the cost of the quantum calculation for the spin-mixed endpoint, and missed by SQD by more than a factor of ten.
+The tolerances in \cref{tab:sens} and Tables~S2 and S3 place the useful target for $\Dz(\Nt)$ at \SI{0.11}{\electronvolt}, or \SI{4}{\mHa}, for equilibrium temperature and non-catalytic heating, at every speed from 5 to \SI{9}{\kilo\metre\per\second}, at altitudes from 50 to \SI{70}{\kilo\metre} and under every dissociated-flow model variation tested; the relaxation length is limited by kinetic uncertainty rather than by $\Dz$. The hardware results miss the exact same-basis value by 1.4 to \SI{1.95}{\electronvolt}, one to two orders of magnitude above the target, and the \SI{0.5}{\electronvolt} spread between processors is itself five times the target. Classical SCI with the same number of determinants misses it by \SI{0.013}{\electronvolt}, within the uncertainty of the reference, when the dissociation limit is spin-mixed, and by \SI{0.41}{\electronvolt} when a singlet is enforced. Within the basis set, the target is therefore met by a classical method at a fraction of the cost of the quantum calculation for the spin-mixed endpoint, and missed by SQD by more than a factor of ten.
 
 Two separate gaps must be closed. The first is the basis set. The exact calculation in cc-pVDZ gives $\Dz=\SI{8.64}{\electronvolt}$, \SI{1.12}{\electronvolt} below experiment, so even a perfect calculation in this space would miss the target by an order of magnitude; with NEVPT2 the triple-zeta basis still leaves \SI{0.36}{\electronvolt}. After the composite correction of \cref{tab:composite} the remaining error against experiment is about \SI{-0.45}{\electronvolt} for both the exact and the SCI calculation and $+0.98$ to \SI{+1.50}{\electronvolt} for SQD. A calculation that is to be useful for engineering must therefore reach at least triple-zeta quality, which roughly doubles the number of orbitals and qubits, or must be combined with a classical basis-set correction, and must treat core correlation. The second gap is convergence within the chosen space, which SCI closes and SQD does not.
 
@@ -597,7 +506,7 @@ Several limitations remain. The $\Dz$ values from \texttt{ibm\_fez} and \texttt{
 
 Ionization is neglected; Cantera places its effect on the equilibrium temperature at 1.1\,\% at \SI{9}{\kilo\metre\per\second} and below 0.1\,\% up to \SI{8}{\kilo\metre\per\second}, and the tolerance at \SI{9}{\kilo\metre\per\second} was not recomputed with it. The edge state is an equilibrium state, so the insensitivity of temperature and heating to kinetic data is a consequence of that assumption (\cref{sec:methods}) and not an independent result.
 
-The flow model is a zero-dimensional relaxation behind a normal shock with Fay--Riddell heating, not a full shock-layer solution. Its main simplifications were tested in \cref{tab:robust} and none changes the tolerance on equilibrium temperature or non-catalytic heating by more than \SI{0.01}{\electronvolt}; they do change the relaxation length, which is not used to set the target. Radiative heating was not computed. The Tauber--Sutton correlation \cite{TauberSutton1991} gives no radiative contribution below \SI{9}{\kilo\metre\per\second} for a \SI{1}{\metre} nose and 0.6 to 3.9\,\% of the convective value at \SI{9}{\kilo\metre\per\second} between 70 and \SI{50}{\kilo\metre}. Because radiation rises steeply with shock-layer temperature it may be more sensitive to $\Dz$ than convection, but at these speeds it would change the combined tolerance appreciably only if its sensitivity exceeded the convective value by an order of magnitude; the tolerance should be re-derived for faster entries, where radiation dominates.
+The flow model is a zero-dimensional relaxation behind a normal shock with Fay--Riddell heating, not a full shock-layer solution. Its main simplifications were tested in Table~S3 and none changes the tolerance on equilibrium temperature or non-catalytic heating by more than \SI{0.01}{\electronvolt}; they do change the relaxation length, which is not used to set the target. Radiative heating was not computed. The Tauber--Sutton correlation \cite{TauberSutton1991} gives no radiative contribution below \SI{9}{\kilo\metre\per\second} for a \SI{1}{\metre} nose and 0.6 to 3.9\,\% of the convective value at \SI{9}{\kilo\metre\per\second} between 70 and \SI{50}{\kilo\metre}. Because radiation rises steeply with shock-layer temperature it may be more sensitive to $\Dz$ than convection, but at these speeds it would change the combined tolerance appreciably only if its sensitivity exceeded the convective value by an order of magnitude; the tolerance should be re-derived for faster entries, where radiation dominates.
 
 \section{Conclusion}
 \label{sec:conclusion}
