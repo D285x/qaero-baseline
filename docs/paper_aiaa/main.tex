@@ -9,6 +9,7 @@
 \usepackage{longtable,tabularx}
 \setlength\LTleft{0pt}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[nameinlink]{cleveref}
@@ -308,7 +309,7 @@ At dissociation the processors separate. The six control seeds end 81.9 to \SI{8
 
 \begin{table}[t]
 \centering
-\caption{SQD error against DMRG (mHa) for the hardware samples and the marginal-matched random-bitstring control, at identical settings. Iteration 1 uses the valid input strings only; later iterations include configuration recovery. Dashes mark runs resumed from checkpoints whose early iterations were not stored. Control means are given with the standard deviation over seeds. Rows marked Dec. are repeat jobs of 3 December at \SI{4.00}{\angstrom}. The quoted standard deviations and intervals use unrounded energies; the rounded values printed here give a control standard deviation of \SI{2.83}{\mHa}.}
+\caption{SQD error against DMRG (mHa) for the hardware samples and the marginal-matched random-bitstring control, at identical settings. Iteration 1 uses the valid input strings only; later iterations include configuration recovery. Dashes mark runs resumed from checkpoints whose early iterations were not stored. Control means are given with the standard deviation over seeds. Rows marked Dec. are repeat jobs of 3 December at \SI{4.00}{\angstrom}; the fifth \texttt{ibm\_kingston} job was transpiled again (new circuit). The quoted standard deviations and intervals use unrounded energies; the rounded values printed here give a control standard deviation of \SI{2.83}{\mHa}.}
 \label{tab:control}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -322,7 +323,7 @@ Input & it.\ 1 & it.\ 4 & it.\ 12 & it.\ 1 & it.\ 4 & it.\ 12 & it.\ 1 & it.\ 4 
 \quad 2nd job & & & & & & & --- & --- & 89.7 \\
 \quad 3rd job (Dec.) & & & & & & & 335.2 & 155.0 & 92.2 \\
 \quad 4th job (Dec.) & & & & & & & 463.9 & 158.6 & 96.1 \\
-\quad 5th job (Dec., new circuit) & & & & & & & 445.0 & 157.5 & 98.9 \\
+\quad 5th job (Dec., new) & & & & & & & 445.0 & 157.5 & 98.9 \\
 \quad bootstrap (5) & 144.6 & 47.5 & $22.2\pm1.3$ & & & & & & \\
 \texttt{ibm\_fez} & 147.7 & 49.7 & 19.9 & 202.1 & 73.7 & 29.7 & 370.3 & 150.1 & 74.2 \\
 \quad 2nd job & & & & & & & 589.6 & 163.7 & 74.9 \\
@@ -521,9 +522,10 @@ The author acknowledges the use of IBM Quantum services under the Open Plan. The
 
 \bibliography{references}
 
+\clearpage
 \appendix
 \section*{Appendix: Hardware Jobs}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{IBM Quantum jobs. All jobs used 100,000 shots and LUCJ with one layer. The six jobs of 3 December resubmit the November circuits unchanged, except the first of them, which was transpiled again; its two-qubit depth was not recorded.}
 \label{tab:jobs}
